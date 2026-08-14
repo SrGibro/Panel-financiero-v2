@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panel de Gino — Finanzas</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap');
+  :root{
+    --ink:#10151A; --ink-soft:#1B232B; --ink-line:#2A3540;
+    --paper:#ECEAE2; --mint:#3EB489; --mint-soft:#2C4A3E;
+    --coral:#E85D4C; --coral-soft:#4A2C28; --amber:#F2A93B;
+    --steel:#5C7C8A; --muted:#8B95A1;
+  }
+  *{font-family:'Inter',sans-serif; box-sizing:border-box;}
+  .font-display{font-family:'Space Grotesk',sans-serif;}
+  .font-mono{font-family:'JetBrains Mono',monospace;}
+  html,body{background:var(--ink); color:var(--paper); min-height:100%;}
+  input,select,button{outline:none; font-family:'Inter',sans-serif;}
+  input:focus,select:focus,button:focus-visible{box-shadow:0 0 0 2px var(--amber);}
+  .card{background:var(--ink-soft); border:1px solid var(--ink-line); border-radius:1rem;}
+  .hidden{display:none !important;}
+  .cal-cell{aspect-ratio:1/1; display:flex; flex-direction:column; align-items:center; justify-content:center; border-radius:0.5rem; cursor:pointer; background:transparent;}
+  .modal-overlay{position:fixed; inset:0; background:rgba(0,0,0,0.6); display:flex; align-items:center; justify-content:center; z-index:50; padding:1rem;}
+  .toolbar-btn{font-size:0.75rem; font-family:'JetBrains Mono',monospace; color:var(--muted); padding:0.25rem 0.5rem; border-radius:9999px; background:transparent; white-space:nowrap;}
+  .toolbar-btn:hover{color:var(--paper); background:rgba(255,255,255,0.06);}
+</style>
+</head>
+<body>
+  <div id="boot-error" class="hidden" style="position:fixed;inset:0;z-index:999;background:#10151A;color:#ECEAE2;padding:24px;font-family:monospace;font-size:13px;overflow:auto;"></div>
+
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-8">
+
+    <div class="flex items-end justify-between mb-3 flex-wrap gap-2">
+      <div>
+        <div class="text-xs tracking-[0.2em] uppercase mb-1" style="color:var(--muted)">Libro de cuentas · PEN · versión local</div>
+        <h1 class="font-display text-3xl sm:text-4xl font-bold">Panel de Gino</h1>
+      </div>
+      <div class="font-mono text-xs px-3 py-1.5 rounded-full" style="background:var(--ink-soft)" id="today-badge"></div>
+    </div>
+
+    <div class="flex items-center justify-between mb-6 flex-wrap gap-2">
+      <div class="flex gap-1 rounded-full p-1" style="background:var(--ink-soft); border:1px solid var(--ink-line)">
+        <button id="tab-general-btn" class="text-sm px-4 py-1.5 rounded-full font-medium"></button>
+        <button id="tab-diario-btn" class="text-sm px-4 py-1.5 rounded-full font-medium"></button>
+      </div>
+      <div class="flex items-center gap-1 rounded-full pl-3 pr-1 py-1" style="background:var(--ink-soft); border:1px solid var(--ink-line)">
+        <span id="save-status" class="text-xs font-mono mr-1" style="color:var(--mint)">● guardado</span>
+        <span style="width:1px;height:14px;background:var(--ink-line)"></span>
+        <button id="export-btn" class="toolbar-btn">↓ Respaldo</button>
+        <button id="import-btn" class="toolbar-btn">↑ Restaurar</button>
+        <input type="file" id="import-file" accept=".json" class="hidden">
+      </div>
+    </div>
+
+    <!-- PANEL GENERAL -->
+    <div id="panel-general">
+      <div class="card p-4 mb-6">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs uppercase tracking-wide" style="color:var(--muted)">Pulso de saldo — acumulado</span>
+          <span id="pulse-balance" class="font-mono text-sm font-bold"></span>
+        </div>
+        <div id="pulse-svg-wrap"></div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+        <div class="rounded-2xl p-5" style="background:var(--mint-soft); border:1px solid var(--ink-line)">
+          <div class="text-xs uppercase tracking-wide mb-2" style="color:var(--mint)">01 · Ingresos</div>
+          <div id="sum-ingresos" class="font-mono text-2xl font-bold"></div>
+        </div>
+        <div class="rounded-2xl p-5" style="background:var(--coral-soft); border:1px solid var(--ink-line)">
+          <div class="text-xs uppercase tracking-wide mb-2" style="color:var(--coral)">02 · Egresos</div>
+          <div id="sum-egresos" class="font-mono text-2xl font-bold"></div>
+        </div>
+        <div class="card p-5">
+          <div class="text-xs uppercase tracking-wide mb-2" style="color:var(--muted)">03 · Balance neto</div>
+          <div id="sum-balance" class="font-mono text-2xl font-bold"></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+        <div class="card p-5">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs uppercase tracking-wide" style="color:var(--muted)">Velocímetro de ahorro</span>
+            <button id="goal-edit-toggle" class="text-xs font-mono px-2 py-1 rounded" style="color:var(--amber); border:1px solid var(--amber)">editar</button>
+          </div>
+          <div id="gauge-view"></div>
+          <div id="goal-edit-form" class="space-y-2 py-2 hidden">
+            <input id="goal-name-input" placeholder="Nombre de la meta" class="w-full text-sm rounded-lg px-3 py-2" style="background:var(--ink); border:1px solid var(--ink-line); color:var(--paper)">
+            <div class="flex gap-2">
+              <input id="goal-current-input" type="number" placeholder="Ahorrado actual" class="w-1/2 text-sm rounded-lg px-3 py-2 font-mono" style="background:var(--ink); border:1px solid var(--ink-line); color:var(--paper)">
+              <input id="goal-target-input" type="number" placeholder="Meta total" class="w-1/2 text-sm rounded-lg px-3 py-2 font-mono" style="background:var(--ink); border:1px solid var(--ink-line); color:var(--paper)">
+            </div>
+            <button id="goal-save-btn" class="w-full text-sm font-medium py-2 rounded-lg" style="background:var(--amber); color:var(--ink)">Guardar meta</button>
+          </div>
+        </div>
+
+        <div class="card p-5">
+          <div class="text-xs uppercase tracking-wide mb-3" style="color:var(--muted)">Gastos por categoría</div>
+          <div id="donut-wrap" class="flex flex-col sm:flex-row items-center gap-4"></div>
+        </div>
+      </div>
+
+      <div class="card p-5 mb-6">
+        <div class="text-xs uppercase tracking-wide mb-3" style="color:var(--muted)">+ Nuevo movimiento</div>
+        <form id="tx-form" class="grid grid-cols-2 sm:grid-cols-6 gap-2">
+          <div class="col-span-2 sm:col-span-1 flex rounded-lg overflow-hidden" style="border:1px solid var(--ink-line)">
+            <button type="button" id="tx-type-ingreso" class="flex-1 text-xs font-medium py-2">Ingreso</button>
+            <button type="button" id="tx-type-egreso" class="flex-1 text-xs font-medium py-2">Egreso</button>
+          </div>
+          <input type="date" id="tx-date" class="text-sm rounded-lg px-2 py-2" style="background:var(--ink); border:1px solid var(--ink-line); color:var(--paper)">
+          <select id="tx-category" class="text-sm rounded-lg px-2 py-2" style="background:var(--ink); border:1px solid var(--ink-line); color:var(--paper)"></select>
+          <div id="new-category-row" class="hidden col-span-2 sm:col-span-1 flex gap-1">
+            <input id="new-category-input" placeholder="Nueva categoría" class="text-sm rounded-lg px-2 py-2 w-full" style="background:var(--ink); border:1px solid var(--ink-line); color:var(--paper)">
+            <button type="button" id="new-category-ok" class="text-xs px-2 rounded-lg shrink-0" style="background:var(--amber); color:var(--ink)">OK</button>
+          </div>
+          <input type="number" step="0.01" id="tx-amount" placeholder="Monto (S/)" class="text-sm rounded-lg px-3 py-2 font-mono" style="background:var(--ink); border:1px solid var(--ink-line); color:var(--paper)" required>
+          <input type="text" id="tx-note" placeholder="Nota (opcional)" class="text-sm rounded-lg px-3 py-2 col-span-2 sm:col-span-1" style="background:var(--ink); border:1px solid var(--ink-line); color:var(--paper)">
+          <button type="submit" class="text-sm font-medium py-2 rounded-lg col-span-2 sm:col-span-1" style="background:var(--amber); color:var(--ink)">Agregar</button>
+        </form>
+      </div>
+
+      <div class="card p-5">
+        <div class="flex items-center justify-between mb-3 flex-wrap gap-2">
+          <span class="text-xs uppercase tracking-wide" style="color:var(--muted)">Movimientos</span>
+          <div class="flex gap-1" id="filter-buttons">
+            <button data-filter="todos" class="text-xs px-3 py-1 rounded-full capitalize">Todos</button>
+            <button data-filter="ingreso" class="text-xs px-3 py-1 rounded-full capitalize">Ingresos</button>
+            <button data-filter="egreso" class="text-xs px-3 py-1 rounded-full capitalize">Egresos</button>
+          </div>
+        </div>
+        <div id="tx-list" class="space-y-1"></div>
+      </div>
+    </div>
+
+    <!-- PANEL DIARIO -->
+    <div id="panel-diario" class="hidden">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+        <div class="rounded-2xl p-4" style="background:var(--mint-soft); border:1px solid var(--ink-line)">
+          <div class="text-xs uppercase tracking-wide mb-1" style="color:var(--mint)">Ganado en el mes</div>
+          <div id="day-total" class="font-mono text-xl font-bold"></div>
+        </div>
+        <div class="card p-4">
+          <div class="text-xs uppercase tracking-wide mb-1" style="color:var(--muted)">Días trabajados</div>
+          <div id="day-worked" class="font-mono text-xl font-bold"></div>
+        </div>
+        <div class="card p-4">
+          <div class="text-xs uppercase tracking-wide mb-1" style="color:var(--muted)">Días sin trabajo</div>
+          <div id="day-off" class="font-mono text-xl font-bold" style="color:var(--coral)"></div>
+        </div>
+        <div class="card p-4">
+          <div class="text-xs uppercase tracking-wide mb-1" style="color:var(--muted)">Promedio / día</div>
+          <div id="day-avg" class="font-mono text-xl font-bold" style="color:var(--amber)"></div>
+        </div>
+      </div>
+
+      <div class="card p-5 mb-4">
+        <div class="flex items-center justify-between mb-4">
+          <button id="month-prev" class="text-sm px-3 py-1 rounded-lg" style="border:1px solid var(--ink-line); color:var(--muted)">‹</button>
+          <div id="month-label" class="font-display text-lg font-bold capitalize"></div>
+          <button id="month-next" class="text-sm px-3 py-1 rounded-lg" style="border:1px solid var(--ink-line); color:var(--muted)">›</button>
+        </div>
+        <div class="grid grid-cols-7 gap-1.5 mb-1" id="weekday-labels"></div>
+        <div class="grid grid-cols-7 gap-1.5" id="calendar-grid"></div>
+
+        <div id="day-editor" class="mt-4 rounded-xl p-4 hidden" style="background:var(--ink); border:1px solid var(--ink-line)">
+          <div id="day-editor-title" class="text-sm font-medium mb-3 capitalize"></div>
+          <div class="flex gap-2 mb-3">
+            <button id="day-worked-btn" type="button" class="flex-1 text-sm font-medium py-2 rounded-lg" style="border:1px solid var(--mint)">✓ Trabajé</button>
+            <button id="day-off-btn" type="button" class="flex-1 text-sm font-medium py-2 rounded-lg" style="border:1px solid var(--coral)">✕ No trabajé</button>
+          </div>
+          <div id="day-worked-fields" class="grid grid-cols-2 gap-2 mb-2">
+            <input type="number" step="0.01" id="day-amount" placeholder="Monto (S/)" class="text-sm rounded-lg px-3 py-2 font-mono" style="background:var(--ink-soft); border:1px solid var(--ink-line); color:var(--paper)">
+            <input list="source-suggestions" id="day-source" placeholder="Fuente (Rappi…)" class="text-sm rounded-lg px-3 py-2" style="background:var(--ink-soft); border:1px solid var(--ink-line); color:var(--paper)">
+            <datalist id="source-suggestions">
+              <option value="Rappi"></option><option value="Boy's Burger"></option><option value="Consultoría Odoo"></option><option value="Otro"></option>
+            </datalist>
+          </div>
+          <input type="text" id="day-note" placeholder="Nota (opcional)" class="text-sm rounded-lg px-3 py-2 w-full mb-3" style="background:var(--ink-soft); border:1px solid var(--ink-line); color:var(--paper)">
+          <div class="flex gap-2">
+            <button id="day-save-btn" class="flex-1 text-sm font-medium py-2 rounded-lg" style="background:var(--amber); color:var(--ink)">Guardar</button>
+            <button id="day-delete-btn" class="text-sm font-medium py-2 px-3 rounded-lg hidden" style="border:1px solid var(--coral); color:var(--coral)">Borrar</button>
+            <button id="day-cancel-btn" class="text-sm font-medium py-2 px-3 rounded-lg" style="border:1px solid var(--ink-line); color:var(--muted)">Cancelar</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card p-5">
+        <div class="text-xs uppercase tracking-wide mb-3" style="color:var(--muted)">Ganado por fuente este mes</div>
+        <div id="source-breakdown" class="space-y-1.5"></div>
+      </div>
+
+      <div class="text-center text-xs mt-4" style="color:var(--muted)">
+        Este registro diario es independiente del libro de cuentas general — no se suma automáticamente al balance de "Panel general".
+      </div>
+    </div>
+
+    <div class="text-center text-xs mt-6" style="color:var(--muted)" id="storage-note"></div>
+  </div>
+
+  <!-- CONFIRM MODAL -->
+  <div id="confirm-modal" class="modal-overlay hidden">
+    <div class="card p-5 max-w-sm w-full">
+      <div class="text-sm font-medium mb-1">¿Borrar este registro?</div>
+      <div id="confirm-message" class="text-xs mb-4" style="color:var(--muted)"></div>
+      <div class="flex gap-2">
+        <button id="confirm-yes" class="flex-1 text-sm font-medium py-2 rounded-lg" style="background:var(--coral); color:var(--ink)">Sí, borrar</button>
+        <button id="confirm-no" class="flex-1 text-sm font-medium py-2 rounded-lg" style="border:1px solid var(--ink-line); color:var(--muted)">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EDIT TX MODAL -->
+  <div id="edit-modal" class="modal-overlay hidden">
+    <div class="card p-5 max-w-md w-full">
+      <div class="text-sm font-medium mb-3">Editar movimiento</div>
+      <div class="flex rounded-lg overflow-hidden mb-2" style="border:1px solid var(--ink-line)">
+        <button type="button" id="edit-type-ingreso" class="flex-1 text-xs font-medium py-2">Ingreso</button>
+        <button type="button" id="edit-type-egreso" class="flex-1 text-xs font-medium py-2">Egreso</button>
+      </div>
+      <div class="grid grid-cols-2 gap-2 mb-2">
+        <input type="date" id="edit-date" class="text-sm rounded-lg px-2 py-2" style="background:var(--ink); border:1px solid var(--ink-line); color:var(--paper)">
+        <select id="edit-category" class="text-sm rounded-lg px-2 py-2" style="background:var(--ink); border:1px solid var(--ink-line); color:var(--paper)"></select>
+        <input type="number" step="0.01" id="edit-amount" class="text-sm rounded-lg px-3 py-2 font-mono" style="background:var(--ink); border:1px solid var(--ink-line); color:var(--paper)">
+        <input type="text" id="edit-note" placeholder="Nota" class="text-sm rounded-lg px-3 py-2" style="background:var(--ink); border:1px solid var(--ink-line); color:var(--paper)">
+      </div>
+      <div class="flex gap-2 mt-2">
+        <button id="edit-save-btn" class="flex-1 text-sm font-medium py-2 rounded-lg" style="background:var(--amber); color:var(--ink)">Guardar cambios</button>
+        <button id="edit-cancel-btn" class="text-sm font-medium py-2 px-3 rounded-lg" style="border:1px solid var(--ink-line); color:var(--muted)">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+try {
+
+const COLORS = { ink:"#10151A", inkSoft:"#1B232B", inkLine:"#2A3540", paper:"#ECEAE2", mint:"#3EB489", mintSoft:"#2C4A3E", coral:"#E85D4C", coralSoft:"#4A2C28", amber:"#F2A93B", steel:"#5C7C8A", muted:"#8B95A1" };
+const CATEGORY_COLORS = [COLORS.coral, COLORS.amber, COLORS.steel, "#B94434", "#C98423", "#3E6E7A", "#8A6A4A"];
+const DEFAULT_EXPENSE_CATEGORIES = ["Vivienda","Servicios","Comida","Transporte","Entretenimiento","Salud","Otros"];
+const DEFAULT_INCOME_CATEGORIES = ["Consultoría Odoo","Negocio","Otros"];
+const KEYS = { tx:"finanzas-gino-transactions", goal:"finanzas-gino-goal", daily:"finanzas-gino-daily-log", cat:"finanzas-gino-categories" };
+
+const SEED_TX = [
+  {id:"s1",type:"ingreso",date:"2026-08-01",category:"Consultoría Odoo",amount:3500,note:"Pago mensual Drayer"},
+  {id:"s2",type:"ingreso",date:"2026-08-05",category:"Negocio",amount:450,note:"Ventas Boy's Burger, semana 1"},
+  {id:"s3",type:"ingreso",date:"2026-08-10",category:"Otros",amount:200,note:"Venta top case SHAD"},
+  {id:"s4",type:"egreso",date:"2026-08-02",category:"Vivienda",amount:900,note:"Alquiler"},
+  {id:"s5",type:"egreso",date:"2026-08-03",category:"Servicios",amount:180,note:"Luz, agua, internet"},
+  {id:"s6",type:"egreso",date:"2026-08-04",category:"Comida",amount:320,note:"Mercado del mes"},
+  {id:"s7",type:"egreso",date:"2026-08-06",category:"Transporte",amount:150,note:"Gasolina scooter"},
+  {id:"s8",type:"egreso",date:"2026-08-08",category:"Entretenimiento",amount:90,note:"Salidas"},
+  {id:"s9",type:"egreso",date:"2026-08-11",category:"Otros",amount:250,note:"Equipo de grabación"},
+];
+const SEED_GOAL = {name:"Fondo de emergencia", target:5000, current:1800};
+const SEED_CATEGORIES = {income:[], expense:[]};
+const SEED_DAILY = (function(){ var n=new Date(); var y=n.getFullYear(); var m=n.getMonth();
+  function mk(d){ return y+"-"+String(m+1).padStart(2,'0')+"-"+String(d).padStart(2,'0'); }
+  var o={};
+  o[mk(1)]={worked:true, amount:85, source:"Rappi", note:""};
+  o[mk(2)]={worked:true, amount:62, source:"Rappi", note:""};
+  o[mk(3)]={worked:false, amount:0, source:"", note:"Descanso"};
+  o[mk(4)]={worked:true, amount:110, source:"Rappi", note:"Buen día"};
+  o[mk(5)]={worked:true, amount:40, source:"Rappi", note:""};
+  o[mk(6)]={worked:false, amount:0, source:"", note:""};
+  return o;
+})();
+
+function money(n){ return new Intl.NumberFormat('es-PE',{style:'currency',currency:'PEN',maximumFractionDigits:0}).format(n||0); }
+function uid(){ return Date.now()+"-"+Math.random().toString(36).slice(2,7); }
+function dstr(y,m,d){ return y+"-"+String(m+1).padStart(2,'0')+"-"+String(d).padStart(2,'0'); }
+function polar(cx,cy,r,a){ const rad=a*Math.PI/180; return {x:cx+r*Math.cos(rad), y:cy+r*Math.sin(rad)}; }
+function arcPath(cx,cy,r,s,e){ const p1=polar(cx,cy,r,s), p2=polar(cx,cy,r,e); const large=(e-s)<=180?0:1; return "M "+p1.x+" "+p1.y+" A "+r+" "+r+" 0 "+large+" 1 "+p2.x+" "+p2.y; }
+
+function loadJSON(key, seed){
+  try{ const raw = localStorage.getItem(key); if(raw) return JSON.parse(raw); localStorage.setItem(key, JSON.stringify(seed)); return seed; }
+  catch(e){ return seed; }
+}
+function saveJSON(key, value){
+  try{ localStorage.setItem(key, JSON.stringify(value)); flashSave('● guardado'); return true; }
+  catch(e){ flashSave('● error al guardar', true); return false; }
+}
+let flashTimer;
+function flashSave(text, isError){
+  const el = document.getElementById('save-status');
+  if(!el) return;
+  el.textContent = text;
+  el.style.color = isError ? COLORS.coral : COLORS.mint;
+  clearTimeout(flashTimer);
+  flashTimer = setTimeout(function(){ el.textContent='● guardado'; el.style.color=COLORS.mint; }, 2000);
+}
+
+let state = {
+  transactions: loadJSON(KEYS.tx, SEED_TX),
+  goal: loadJSON(KEYS.goal, SEED_GOAL),
+  dailyLog: loadJSON(KEYS.daily, SEED_DAILY),
+  categories: loadJSON(KEYS.cat, SEED_CATEGORIES),
+  tab: 'general',
+  filter: 'todos',
+  month: (function(){ const n=new Date(); return {y:n.getFullYear(), m:n.getMonth()}; })(),
+  selectedDay: null,
+  dayFormWorked: true,
+  pendingDelete: null,
+};
+
+function incomeCategories(){ return DEFAULT_INCOME_CATEGORIES.concat(state.categories.income.filter(function(c){return DEFAULT_INCOME_CATEGORIES.indexOf(c)===-1;})); }
+function expenseCategories(){ return DEFAULT_EXPENSE_CATEGORIES.concat(state.categories.expense.filter(function(c){return DEFAULT_EXPENSE_CATEGORIES.indexOf(c)===-1;})); }
+
+let currentTxType = 'egreso';
+let editingTxId = null, editType = 'egreso';
+
+function safeCall(fn){ try{ fn(); } catch(err){ console.error('Panel error:', err); } }
+
+function init(){
+  // --- attach all listeners FIRST so the UI is interactive even if rendering has an issue ---
+  document.getElementById('tab-general-btn').onclick = function(){ setTab('general'); };
+  document.getElementById('tab-diario-btn').onclick = function(){ setTab('diario'); };
+  document.getElementById('tx-type-ingreso').onclick = function(){ setTxType('ingreso'); };
+  document.getElementById('tx-type-egreso').onclick = function(){ setTxType('egreso'); };
+  document.getElementById('tx-category').onchange = function(e){
+    document.getElementById('new-category-row').classList.toggle('hidden', e.target.value !== '__new__');
+  };
+  document.getElementById('new-category-ok').onclick = function(){
+    const v = document.getElementById('new-category-input').value.trim();
+    if(!v) return;
+    const key = currentTxType === 'ingreso' ? 'income' : 'expense';
+    if(state.categories[key].indexOf(v) === -1) state.categories[key].push(v);
+    saveJSON(KEYS.cat, state.categories);
+    document.getElementById('new-category-input').value='';
+    document.getElementById('new-category-row').classList.add('hidden');
+    renderCategorySelect();
+    document.getElementById('tx-category').value = v;
+  };
+  document.getElementById('tx-form').onsubmit = handleAddTx;
+  document.getElementById('filter-buttons').onclick = function(e){
+    const btn = e.target.closest('[data-filter]'); if(!btn) return;
+    state.filter = btn.dataset.filter; renderTxList(); renderFilterButtons();
+  };
+  document.getElementById('tx-list').onclick = handleTxListClick;
+
+  document.getElementById('goal-edit-toggle').onclick = function(){
+    const form = document.getElementById('goal-edit-form');
+    const isHidden = form.classList.contains('hidden');
+    if(isHidden){
+      document.getElementById('goal-name-input').value = state.goal.name;
+      document.getElementById('goal-current-input').value = state.goal.current;
+      document.getElementById('goal-target-input').value = state.goal.target;
+    }
+    form.classList.toggle('hidden');
+    document.getElementById('gauge-view').classList.toggle('hidden');
+  };
+  document.getElementById('goal-save-btn').onclick = function(){
+    state.goal = {
+      name: document.getElementById('goal-name-input').value.trim() || 'Meta de ahorro',
+      current: parseFloat(document.getElementById('goal-current-input').value) || 0,
+      target: parseFloat(document.getElementById('goal-target-input').value) || 0,
+    };
+    saveJSON(KEYS.goal, state.goal);
+    document.getElementById('goal-edit-form').classList.add('hidden');
+    document.getElementById('gauge-view').classList.remove('hidden');
+    renderGauge();
+  };
+
+  document.getElementById('month-prev').onclick = function(){ state.month.m--; if(state.month.m<0){state.month.m=11; state.month.y--;} state.selectedDay=null; renderDaily(); };
+  document.getElementById('month-next').onclick = function(){ state.month.m++; if(state.month.m>11){state.month.m=0; state.month.y++;} state.selectedDay=null; renderDaily(); };
+  document.getElementById('calendar-grid').onclick = handleCalendarClick;
+  document.getElementById('day-worked-btn').onclick = function(){ setDayWorked(true); };
+  document.getElementById('day-off-btn').onclick = function(){ setDayWorked(false); };
+  document.getElementById('day-save-btn').onclick = handleSaveDay;
+  document.getElementById('day-cancel-btn').onclick = function(){ state.selectedDay=null; document.getElementById('day-editor').classList.add('hidden'); renderCalendarSelection(); };
+  document.getElementById('day-delete-btn').onclick = function(){
+    openConfirm('Se borrará el registro del ' + state.selectedDay + '.', function(){
+      delete state.dailyLog[state.selectedDay];
+      saveJSON(KEYS.daily, state.dailyLog);
+      state.selectedDay=null;
+      document.getElementById('day-editor').classList.add('hidden');
+      renderDaily();
+    });
+  };
+
+  document.getElementById('confirm-yes').onclick = function(){ if(state.pendingDelete) state.pendingDelete(); closeConfirm(); };
+  document.getElementById('confirm-no').onclick = closeConfirm;
+
+  document.getElementById('edit-type-ingreso').onclick = function(){ setEditType('ingreso'); };
+  document.getElementById('edit-type-egreso').onclick = function(){ setEditType('egreso'); };
+  document.getElementById('edit-save-btn').onclick = handleSaveEdit;
+  document.getElementById('edit-cancel-btn').onclick = closeEditModal;
+
+  document.getElementById('export-btn').onclick = exportData;
+  document.getElementById('import-btn').onclick = function(){ document.getElementById('import-file').click(); };
+  document.getElementById('import-file').onchange = importData;
+
+  // --- now render ---
+  document.getElementById('today-badge').textContent = new Date().toLocaleDateString('es-PE',{day:'numeric',month:'long',year:'numeric'});
+  document.getElementById('storage-note').textContent = 'Tus datos se guardan solo en este navegador (localStorage). Usa "Respaldo" para descargarlos o pasarlos a otro dispositivo.';
+  document.getElementById('weekday-labels').innerHTML = ['Do','Lu','Ma','Mi','Ju','Vi','Sá'].map(function(w){ return '<div class="text-center text-xs" style="color:var(--muted)">'+w+'</div>'; }).join('');
+  document.getElementById('tx-date').value = new Date().toISOString().slice(0,10);
+
+  setTab('general');
+  setTxType('egreso');
+  safeCall(renderCategorySelect);
+  safeCall(renderAll);
+}
+
+function setTab(tab){
+  state.tab = tab;
+  document.getElementById('panel-general').classList.toggle('hidden', tab!=='general');
+  document.getElementById('panel-diario').classList.toggle('hidden', tab!=='diario');
+  const gb = document.getElementById('tab-general-btn'), db = document.getElementById('tab-diario-btn');
+  gb.textContent = 'Panel general'; db.textContent = 'Registro diario';
+  gb.style.background = tab==='general' ? COLORS.paper : 'transparent';
+  gb.style.color = tab==='general' ? COLORS.ink : COLORS.muted;
+  db.style.background = tab==='diario' ? COLORS.paper : 'transparent';
+  db.style.color = tab==='diario' ? COLORS.ink : COLORS.muted;
+  if(tab==='diario') safeCall(renderDaily);
+}
+
+function setTxType(type){
+  currentTxType = type;
+  const bi = document.getElementById('tx-type-ingreso'), be = document.getElementById('tx-type-egreso');
+  bi.style.background = type==='ingreso'?COLORS.mint:'transparent'; bi.style.color = type==='ingreso'?COLORS.ink:COLORS.muted;
+  be.style.background = type==='egreso'?COLORS.coral:'transparent'; be.style.color = type==='egreso'?COLORS.ink:COLORS.muted;
+  renderCategorySelect();
+}
+
+function renderCategorySelect(){
+  const sel = document.getElementById('tx-category');
+  const opts = currentTxType==='ingreso' ? incomeCategories() : expenseCategories();
+  sel.innerHTML = opts.map(function(c){ return '<option value="'+c+'">'+c+'</option>'; }).join('') + '<option value="__new__">+ Nueva categoría…</option>';
+  document.getElementById('new-category-row').classList.add('hidden');
+}
+
+function renderFilterButtons(){
+  document.querySelectorAll('#filter-buttons [data-filter]').forEach(function(btn){
+    const active = btn.dataset.filter === state.filter;
+    btn.style.background = active ? COLORS.paper : 'transparent';
+    btn.style.color = active ? COLORS.ink : COLORS.muted;
+    btn.style.border = '1px solid ' + COLORS.inkLine;
+  });
+}
+
+function handleAddTx(e){
+  e.preventDefault();
+  const amount = parseFloat(document.getElementById('tx-amount').value);
+  if(!amount || amount<=0) return;
+  const catVal = document.getElementById('tx-category').value;
+  const category = catVal === '__new__' ? (expenseCategories()[0]) : catVal;
+  const tx = { id:uid(), type:currentTxType, date:document.getElementById('tx-date').value, category:category, amount:amount, note:document.getElementById('tx-note').value.trim() };
+  state.transactions.unshift(tx);
+  saveJSON(KEYS.tx, state.transactions);
+  document.getElementById('tx-amount').value=''; document.getElementById('tx-note').value='';
+  safeCall(renderAll);
+}
+
+function filteredTx(){
+  const list = state.filter==='todos' ? state.transactions : state.transactions.filter(function(t){ return t.type===state.filter; });
+  return list.slice().sort(function(a,b){ return b.date.localeCompare(a.date); });
+}
+
+function renderTxList(){
+  const list = filteredTx();
+  const el = document.getElementById('tx-list');
+  if(list.length===0){ el.innerHTML = '<div class="text-sm text-center py-8" style="color:var(--muted)">No hay movimientos todavía.</div>'; return; }
+  el.innerHTML = list.map(function(t,i){
+    return '<div class="flex items-center justify-between py-2.5" style="border-bottom:'+(i===list.length-1?'none':'1px solid var(--ink-line)')+'">'+
+      '<div class="flex items-center gap-3 min-w-0">'+
+        '<span class="font-mono text-xs w-14 shrink-0" style="color:var(--muted)">'+t.date.slice(5)+'</span>'+
+        '<div class="min-w-0"><div class="text-sm font-medium truncate">'+t.category+'</div>'+
+        (t.note ? '<div class="text-xs truncate" style="color:var(--muted)">'+t.note+'</div>' : '')+
+        '</div></div>'+
+      '<div class="flex items-center gap-3 shrink-0">'+
+        '<span class="font-mono text-sm font-semibold" style="color:'+(t.type==='ingreso'?COLORS.mint:COLORS.coral)+'">'+(t.type==='ingreso'?'+':'−')+money(t.amount)+'</span>'+
+        '<button data-edit="'+t.id+'" style="color:var(--muted)">✎</button>'+
+        '<button data-del="'+t.id+'" style="color:var(--muted)">✕</button>'+
+      '</div></div>';
+  }).join('');
+}
+
+function handleTxListClick(e){
+  const editBtn = e.target.closest('[data-edit]');
+  const delBtn = e.target.closest('[data-del]');
+  if(editBtn) openEditModal(editBtn.dataset.edit);
+  if(delBtn){
+    const tx = state.transactions.find(function(t){ return t.id===delBtn.dataset.del; });
+    openConfirm('Se borrará "'+tx.category+'" · '+money(tx.amount)+' del '+tx.date+'.', function(){
+      state.transactions = state.transactions.filter(function(t){ return t.id!==delBtn.dataset.del; });
+      saveJSON(KEYS.tx, state.transactions);
+      safeCall(renderAll);
+    });
+  }
+}
+
+function openEditModal(id){
+  const tx = state.transactions.find(function(t){ return t.id===id; });
+  editingTxId = id;
+  setEditType(tx.type);
+  document.getElementById('edit-date').value = tx.date;
+  document.getElementById('edit-amount').value = tx.amount;
+  document.getElementById('edit-note').value = tx.note||'';
+  document.getElementById('edit-category').value = tx.category;
+  document.getElementById('edit-modal').classList.remove('hidden');
+}
+function setEditType(type){
+  editType = type;
+  renderEditCategorySelect();
+  const bi=document.getElementById('edit-type-ingreso'), be=document.getElementById('edit-type-egreso');
+  bi.style.background = type==='ingreso'?COLORS.mint:'transparent'; bi.style.color = type==='ingreso'?COLORS.ink:COLORS.muted;
+  be.style.background = type==='egreso'?COLORS.coral:'transparent'; be.style.color = type==='egreso'?COLORS.ink:COLORS.muted;
+}
+function renderEditCategorySelect(){
+  const opts = editType==='ingreso'?incomeCategories():expenseCategories();
+  document.getElementById('edit-category').innerHTML = opts.map(function(c){ return '<option value="'+c+'">'+c+'</option>'; }).join('');
+}
+function closeEditModal(){ document.getElementById('edit-modal').classList.add('hidden'); editingTxId=null; }
+function handleSaveEdit(){
+  const amount = parseFloat(document.getElementById('edit-amount').value);
+  if(!amount || amount<=0) return;
+  state.transactions = state.transactions.map(function(t){
+    if(t.id!==editingTxId) return t;
+    return Object.assign({}, t, {
+      type:editType, date:document.getElementById('edit-date').value,
+      category:document.getElementById('edit-category').value, amount:amount,
+      note:document.getElementById('edit-note').value.trim()
+    });
+  });
+  saveJSON(KEYS.tx, state.transactions);
+  closeEditModal();
+  safeCall(renderAll);
+}
+
+function openConfirm(message, onConfirm){
+  document.getElementById('confirm-message').textContent = message;
+  state.pendingDelete = onConfirm;
+  document.getElementById('confirm-modal').classList.remove('hidden');
+}
+function closeConfirm(){ document.getElementById('confirm-modal').classList.add('hidden'); state.pendingDelete=null; }
+
+function renderSummary(){
+  const ingresos = state.transactions.filter(function(t){return t.type==='ingreso';}).reduce(function(s,t){return s+t.amount;},0);
+  const egresos = state.transactions.filter(function(t){return t.type==='egreso';}).reduce(function(s,t){return s+t.amount;},0);
+  const balance = ingresos-egresos;
+  document.getElementById('sum-ingresos').textContent = money(ingresos);
+  document.getElementById('sum-egresos').textContent = money(egresos);
+  document.getElementById('sum-balance').textContent = money(balance);
+  document.getElementById('sum-balance').style.color = balance>=0?COLORS.mint:COLORS.coral;
+  document.getElementById('pulse-balance').textContent = money(balance);
+  document.getElementById('pulse-balance').style.color = balance>=0?COLORS.mint:COLORS.coral;
+}
+
+function renderPulse(){
+  const sorted = state.transactions.slice().sort(function(a,b){ return a.date.localeCompare(b.date); });
+  let running=0;
+  const points = sorted.map(function(t){ running += t.type==='ingreso'?t.amount:-t.amount; return running; });
+  const wrap = document.getElementById('pulse-svg-wrap');
+  if(points.length < 2){
+    wrap.innerHTML = '<div class="text-sm text-center py-6" style="color:var(--muted)">Agrega más movimientos para ver la tendencia.</div>';
+    return;
+  }
+  const W=600, H=90, PAD=6;
+  const min = Math.min(0, Math.min.apply(null, points));
+  const max = Math.max(0, Math.max.apply(null, points));
+  const range = (max-min) || 1;
+  const stepX = (W-PAD*2) / (points.length-1);
+  const coords = points.map(function(v,i){
+    const x = PAD + i*stepX;
+    const y = H - PAD - ((v-min)/range) * (H-PAD*2);
+    return [x,y];
+  });
+  const linePath = coords.map(function(c,i){ return (i===0?'M':'L')+c[0].toFixed(1)+' '+c[1].toFixed(1); }).join(' ');
+  const areaPath = linePath + ' L ' + coords[coords.length-1][0].toFixed(1) + ' ' + (H-PAD) + ' L ' + coords[0][0].toFixed(1) + ' ' + (H-PAD) + ' Z';
+  wrap.innerHTML = '<svg viewBox="0 0 '+W+' '+H+'" class="w-full" style="height:90px" preserveAspectRatio="none">'+
+    '<defs><linearGradient id="pulseGrad" x1="0" y1="0" x2="0" y2="1">'+
+    '<stop offset="0%" stop-color="'+COLORS.mint+'" stop-opacity="0.35"/>'+
+    '<stop offset="100%" stop-color="'+COLORS.mint+'" stop-opacity="0"/>'+
+    '</linearGradient></defs>'+
+    '<path d="'+areaPath+'" fill="url(#pulseGrad)" stroke="none"/>'+
+    '<path d="'+linePath+'" fill="none" stroke="'+COLORS.mint+'" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>'+
+    '</svg>';
+}
+
+function renderGauge(){
+  const pct = state.goal.target>0 ? Math.min(100, state.goal.current/state.goal.target*100) : 0;
+  const realPct = state.goal.target>0 ? state.goal.current/state.goal.target*100 : 0;
+  const startA=135, endA=405, sweep=endA-startA;
+  const needle = polar(100,100,68, startA + pct/100*sweep);
+  const ticks = [0,25,50,75,100].map(function(t){
+    const a = startA + t/100*sweep; const p1=polar(100,100,82,a), p2=polar(100,100,92,a);
+    return '<line x1="'+p1.x+'" y1="'+p1.y+'" x2="'+p2.x+'" y2="'+p2.y+'" stroke="'+COLORS.muted+'" stroke-width="1.5"/>';
+  }).join('');
+  document.getElementById('gauge-view').innerHTML =
+    '<div class="flex flex-col items-center">'+
+      '<svg viewBox="0 0 200 150" class="w-full max-w-[280px]">'+
+        '<path d="'+arcPath(100,100,78,startA,endA)+'" fill="none" stroke="'+COLORS.inkLine+'" stroke-width="10" stroke-linecap="round"/>'+
+        '<path d="'+arcPath(100,100,78,startA,startA+pct/100*sweep)+'" fill="none" stroke="'+COLORS.amber+'" stroke-width="10" stroke-linecap="round"/>'+
+        ticks+
+        '<line x1="100" y1="100" x2="'+needle.x+'" y2="'+needle.y+'" stroke="'+COLORS.paper+'" stroke-width="3" stroke-linecap="round"/>'+
+        '<circle cx="100" cy="100" r="6" fill="'+COLORS.paper+'"/>'+
+      '</svg>'+
+      '<div class="text-center -mt-4">'+
+        '<div class="font-mono text-3xl font-bold">'+realPct.toFixed(0)+'%</div>'+
+        '<div class="text-xs tracking-wide uppercase" style="color:var(--muted)">'+state.goal.name+'</div>'+
+        '<div class="font-mono text-sm mt-1" style="color:var(--amber)">'+money(state.goal.current)+' <span style="color:var(--muted)">/ '+money(state.goal.target)+'</span></div>'+
+      '</div>'+
+    '</div>';
+}
+
+function renderDonut(){
+  const by = {};
+  state.transactions.filter(function(t){return t.type==='egreso';}).forEach(function(t){ by[t.category]=(by[t.category]||0)+t.amount; });
+  const entries = Object.keys(by).map(function(k){ return [k, by[k]]; }).sort(function(a,b){ return b[1]-a[1]; });
+  const total = entries.reduce(function(s,e){ return s+e[1]; },0);
+  const wrap = document.getElementById('donut-wrap');
+  if(entries.length===0){
+    wrap.innerHTML = '<div class="text-sm text-center py-8 w-full" style="color:var(--muted)">Sin gastos registrados todavía.</div>';
+    return;
+  }
+  const colors = entries.map(function(_,i){ return CATEGORY_COLORS[i%CATEGORY_COLORS.length]; });
+  const r = 60, cx=75, cy=75, sw=26;
+  const circumference = 2*Math.PI*r;
+  let offset = 0;
+  const circles = entries.map(function(e,i){
+    const frac = e[1]/total;
+    const dash = frac*circumference;
+    const seg = '<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="none" stroke="'+colors[i]+'" stroke-width="'+sw+'" stroke-dasharray="'+dash.toFixed(2)+' '+(circumference-dash).toFixed(2)+'" stroke-dashoffset="'+(-offset).toFixed(2)+'" transform="rotate(-90 '+cx+' '+cy+')"/>';
+    offset += dash;
+    return seg;
+  }).join('');
+  const legend = entries.map(function(e,i){
+    return '<div class="flex items-center justify-between text-sm">'+
+      '<div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:'+colors[i]+'"></span><span>'+e[0]+'</span></div>'+
+      '<div class="font-mono text-xs" style="color:var(--muted)">'+money(e[1])+' · '+(total?((e[1]/total)*100).toFixed(0):0)+'%</div>'+
+      '</div>';
+  }).join('');
+  wrap.innerHTML =
+    '<svg viewBox="0 0 150 150" style="width:150px;height:150px;flex-shrink:0">'+circles+'</svg>'+
+    '<div class="flex-1 w-full space-y-1.5">'+legend+'</div>';
+}
+
+function renderAll(){
+  renderSummary(); renderPulse(); renderGauge(); renderDonut(); renderTxList(); renderFilterButtons();
+  if(state.tab==='diario') renderDaily();
+}
+
+function renderDaily(){
+  const y = state.month.y, m = state.month.m;
+  const daysInMonth = new Date(y,m+1,0).getDate();
+  const firstWeekday = new Date(y,m,1).getDay();
+  document.getElementById('month-label').textContent = new Date(y,m,1).toLocaleDateString('es-PE',{month:'long',year:'numeric'});
+
+  const monthPrefix = y+'-'+String(m+1).padStart(2,'0');
+  const entries = Object.keys(state.dailyLog).filter(function(d){ return d.indexOf(monthPrefix)===0; }).map(function(d){ return [d, state.dailyLog[d]]; });
+  const total = entries.reduce(function(s,e){ return s+(e[1].worked?e[1].amount:0); },0);
+  const worked = entries.filter(function(e){ return e[1].worked; }).length;
+  const off = entries.filter(function(e){ return !e[1].worked; }).length;
+  document.getElementById('day-total').textContent = money(total);
+  document.getElementById('day-worked').textContent = worked;
+  document.getElementById('day-off').textContent = off;
+  document.getElementById('day-avg').textContent = money(worked?total/worked:0);
+
+  let cellsHtml = '';
+  for(let i=0;i<firstWeekday;i++) cellsHtml += '<div></div>';
+  for(let d=1; d<=daysInMonth; d++){
+    const date = dstr(y,m,d);
+    const entry = state.dailyLog[date];
+    const status = entry ? (entry.worked?'worked':'off') : 'unset';
+    const ring = status==='worked'?COLORS.mint:status==='off'?COLORS.coral:COLORS.inkLine;
+    const isSel = state.selectedDay===date;
+    cellsHtml += '<button data-date="'+date+'" class="cal-cell" style="background:'+(isSel?COLORS.ink:'transparent')+'; border:1.5px '+(status==='unset'?'dashed':'solid')+' '+(isSel?COLORS.amber:ring)+'">'+
+      '<span class="text-xs font-mono" style="color:'+(status==='unset'?COLORS.muted:COLORS.paper)+'">'+d+'</span>'+
+      (status==='worked' ? '<span class="text-[9px] font-mono mt-0.5" style="color:'+COLORS.mint+'">✓ '+entry.amount+'</span>' : '')+
+      (status==='off' ? '<span class="text-[10px] mt-0.5" style="color:'+COLORS.coral+'">✕</span>' : '')+
+    '</button>';
+  }
+  document.getElementById('calendar-grid').innerHTML = cellsHtml;
+
+  const bySource = {};
+  entries.forEach(function(e){ if(e[1].worked && e[1].source) bySource[e[1].source]=(bySource[e[1].source]||0)+e[1].amount; });
+  const srcEntries = Object.keys(bySource).map(function(k){ return [k,bySource[k]]; }).sort(function(a,b){ return b[1]-a[1]; });
+  document.getElementById('source-breakdown').innerHTML = srcEntries.length ? srcEntries.map(function(e){
+    return '<div class="flex items-center justify-between text-sm"><span>'+e[0]+'</span><span class="font-mono" style="color:var(--mint)">'+money(e[1])+'</span></div>';
+  }).join('') : '<div class="text-sm" style="color:var(--muted)">Sin registros de ganancia este mes todavía.</div>';
+
+  if(state.selectedDay) openDayEditor(state.selectedDay); else document.getElementById('day-editor').classList.add('hidden');
+}
+
+function handleCalendarClick(e){
+  const btn = e.target.closest('[data-date]'); if(!btn) return;
+  openDayEditor(btn.dataset.date);
+}
+
+function openDayEditor(date){
+  state.selectedDay = date;
+  const entry = state.dailyLog[date];
+  document.getElementById('day-editor-title').textContent = new Date(date+'T00:00:00').toLocaleDateString('es-PE',{weekday:'long',day:'numeric',month:'long'});
+  document.getElementById('day-amount').value = entry?entry.amount:'';
+  document.getElementById('day-source').value = entry?entry.source:'Rappi';
+  document.getElementById('day-note').value = entry?entry.note:'';
+  setDayWorked(entry ? entry.worked : true);
+  document.getElementById('day-delete-btn').classList.toggle('hidden', !entry);
+  document.getElementById('day-editor').classList.remove('hidden');
+  renderCalendarSelection();
+}
+
+function renderCalendarSelection(){
+  document.querySelectorAll('#calendar-grid [data-date]').forEach(function(btn){
+    const date = btn.dataset.date;
+    const entry = state.dailyLog[date];
+    const status = entry?(entry.worked?'worked':'off'):'unset';
+    const ring = status==='worked'?COLORS.mint:status==='off'?COLORS.coral:COLORS.inkLine;
+    const isSel = state.selectedDay===date;
+    btn.style.background = isSel?COLORS.ink:'transparent';
+    btn.style.border = '1.5px '+(status==='unset'?'dashed':'solid')+' '+(isSel?COLORS.amber:ring);
+  });
+}
+
+function setDayWorked(worked){
+  state.dayFormWorked = worked;
+  const wb=document.getElementById('day-worked-btn'), ob=document.getElementById('day-off-btn');
+  wb.style.background = worked?COLORS.mint:'transparent'; wb.style.color = worked?COLORS.ink:COLORS.muted;
+  ob.style.background = !worked?COLORS.coral:'transparent'; ob.style.color = !worked?COLORS.ink:COLORS.muted;
+  document.getElementById('day-worked-fields').classList.toggle('hidden', !worked);
+}
+
+function handleSaveDay(){
+  const entry = {
+    worked: state.dayFormWorked,
+    amount: state.dayFormWorked ? (parseFloat(document.getElementById('day-amount').value)||0) : 0,
+    source: state.dayFormWorked ? document.getElementById('day-source').value : '',
+    note: document.getElementById('day-note').value.trim(),
+  };
+  state.dailyLog[state.selectedDay] = entry;
+  saveJSON(KEYS.daily, state.dailyLog);
+  state.selectedDay = null;
+  document.getElementById('day-editor').classList.add('hidden');
+  safeCall(renderDaily);
+}
+
+function exportData(){
+  const backup = { transactions:state.transactions, goal:state.goal, dailyLog:state.dailyLog, categories:state.categories, exportedAt:new Date().toISOString() };
+  const blob = new Blob([JSON.stringify(backup,null,2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'panel-financiero-gino-'+new Date().toISOString().slice(0,10)+'.json';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+}
+
+function importData(e){
+  const file = e.target.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev){
+    try{
+      const data = JSON.parse(ev.target.result);
+      if(!data.transactions || !data.goal) throw new Error('formato inválido');
+      state.transactions = data.transactions; saveJSON(KEYS.tx, state.transactions);
+      state.goal = data.goal; saveJSON(KEYS.goal, state.goal);
+      state.dailyLog = data.dailyLog || {}; saveJSON(KEYS.daily, state.dailyLog);
+      state.categories = data.categories || SEED_CATEGORIES; saveJSON(KEYS.cat, state.categories);
+      renderCategorySelect();
+      safeCall(renderAll);
+      alert('Datos importados correctamente.');
+    }catch(err){ alert('No se pudo importar el archivo. Verifica que sea un respaldo válido de este panel.'); }
+    e.target.value = '';
+  };
+  reader.readAsText(file);
+}
+
+init();
+
+} catch(fatal) {
+  console.error('Error fatal al iniciar el panel:', fatal);
+  var box = document.getElementById('boot-error');
+  if(box){ box.classList.remove('hidden'); box.textContent = 'Ocurrió un error al cargar el panel: ' + fatal.message + '\n\nAbre la consola del navegador para más detalles y compártelos si necesitas ayuda.'; }
+}
+</script>
+</body>
+</html>
