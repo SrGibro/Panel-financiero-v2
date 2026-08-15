@@ -3,47 +3,115 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Panel de Gino — Finanzas</title>
+<title>Panel de Gino — Finanzas (v3)</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap');
   :root{
-    --ink:#10151A; --ink-soft:#1B232B; --ink-line:#2A3540;
-    --paper:#ECEAE2; --mint:#3EB489; --mint-soft:#2C4A3E;
-    --coral:#E85D4C; --coral-soft:#4A2C28; --amber:#F2A93B;
-    --steel:#5C7C8A; --muted:#8B95A1;
+    --ink:#000000; --ink-soft:#1C1C1E; --ink-line:rgba(255,255,255,0.09);
+    --paper:#F5F5F7; --mint:#30D158; --mint-soft:rgba(48,209,88,0.15);
+    --coral:#FF453A; --coral-soft:rgba(255,69,58,0.15); --amber:#FF9F0A;
+    --steel:#64D2FF; --muted:#98989D;
   }
-  *{font-family:'Inter',sans-serif; box-sizing:border-box;}
-  .font-display{font-family:'Space Grotesk',sans-serif;}
-  .font-mono{font-family:'JetBrains Mono',monospace;}
+  *{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Inter,sans-serif; box-sizing:border-box;}
+  .font-display{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,Inter,sans-serif; letter-spacing:-0.02em;}
+  .font-mono{font-family:ui-monospace,"SF Mono",Menlo,"JetBrains Mono",monospace;}
   html,body{background:var(--ink); color:var(--paper); min-height:100%;}
   input,select,button{outline:none; font-family:'Inter',sans-serif;}
   input:focus,select:focus,button:focus-visible{box-shadow:0 0 0 2px var(--amber);}
-  .card{background:var(--ink-soft); border:1px solid var(--ink-line); border-radius:1rem;}
+  .card{background:var(--ink-soft); border:none; border-radius:20px; box-shadow:0 1px 1px rgba(0,0,0,0.35), 0 10px 24px -10px rgba(0,0,0,0.55); position:relative;}
+  .card-hero{background: radial-gradient(120% 100% at 50% 0%, rgba(255,159,10,0.10), transparent 60%), var(--ink-soft);}
+  .card-hero-mint{background: radial-gradient(120% 100% at 50% 0%, rgba(48,209,88,0.16), transparent 60%), var(--ink-soft);}
+  .card-hero-coral{background: radial-gradient(120% 100% at 50% 0%, rgba(255,69,58,0.16), transparent 60%), var(--ink-soft);}
+  body{position:relative; overflow-x:hidden;}
+  #bg-layer{position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden;}
+  #bg-layer .bg-nebula{
+    position:absolute; inset:-50%;
+    background:
+      radial-gradient(30% 24% at 20% 25%, rgba(94,92,230,0.20), transparent 60%),
+      radial-gradient(28% 22% at 78% 18%, rgba(48,209,88,0.14), transparent 60%),
+      radial-gradient(32% 26% at 55% 85%, rgba(255,69,58,0.12), transparent 60%),
+      radial-gradient(24% 20% at 85% 68%, rgba(255,159,10,0.13), transparent 60%),
+      radial-gradient(26% 22% at 12% 78%, rgba(191,90,242,0.13), transparent 60%);
+    filter: blur(40px);
+    animation: nebulaDrift 34s ease-in-out infinite alternate;
+  }
+  #bg-layer .bg-stars{
+    position:absolute; inset:-20%;
+    background-image:
+      radial-gradient(1.4px 1.4px at 10% 20%, rgba(255,255,255,0.6), transparent 60%),
+      radial-gradient(1px 1px at 30% 70%, rgba(255,255,255,0.45), transparent 60%),
+      radial-gradient(1.6px 1.6px at 55% 35%, rgba(255,255,255,0.55), transparent 60%),
+      radial-gradient(1px 1px at 75% 60%, rgba(255,255,255,0.4), transparent 60%),
+      radial-gradient(1.3px 1.3px at 90% 15%, rgba(255,255,255,0.5), transparent 60%),
+      radial-gradient(1px 1px at 15% 85%, rgba(255,255,255,0.35), transparent 60%),
+      radial-gradient(1.2px 1.2px at 65% 90%, rgba(255,255,255,0.45), transparent 60%),
+      radial-gradient(1px 1px at 40% 10%, rgba(255,255,255,0.35), transparent 60%),
+      radial-gradient(1.3px 1.3px at 5% 45%, rgba(255,255,255,0.45), transparent 60%),
+      radial-gradient(1px 1px at 60% 55%, rgba(255,255,255,0.35), transparent 60%);
+    background-size: 360px 360px;
+    background-repeat: repeat;
+    opacity: 0.85;
+    animation: starsDrift 55s linear infinite, starsTwinkle 4.5s ease-in-out infinite alternate;
+  }
+  @keyframes nebulaDrift{
+    0%{ transform: translate(0,0) scale(1); }
+    100%{ transform: translate(13%, -11%) scale(1.12); }
+  }
+  @keyframes starsDrift{
+    0%{ background-position: 0 0; }
+    100%{ background-position: 360px 360px; }
+  }
+  @keyframes starsTwinkle{
+    0%{ opacity: 0.5; }
+    100%{ opacity: 0.85; }
+  }
+  .max-w-5xl{position:relative; z-index:1;}
+  .font-mono, .font-display, .tabular{font-variant-numeric:tabular-nums;}
+  button, .chip, .fab-btn{transition: transform .1s ease, background .15s ease, color .15s ease;}
+  button:active, .chip:active{transform: scale(0.96);}
+  .fab-btn:active{transform: scale(0.92);}
+  .header-glow{position:relative;}
+  .header-glow::before{content:""; position:absolute; inset:-20px -10px auto -10px; height:90px; pointer-events:none;
+    background: radial-gradient(60% 100% at 20% 30%, rgba(255,159,10,0.10), transparent 70%);
+    z-index:-1;
+  }
   .hidden{display:none !important;}
   .cal-cell{aspect-ratio:1/1; display:flex; flex-direction:column; align-items:center; justify-content:center; border-radius:0.5rem; cursor:pointer; background:transparent;}
-  .modal-overlay{position:fixed; inset:0; background:rgba(0,0,0,0.6); display:flex; align-items:center; justify-content:center; z-index:50; padding:1rem;}
+  .modal-overlay{position:fixed; inset:0; background:rgba(0,0,0,0.5); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); display:flex; align-items:center; justify-content:center; z-index:50; padding:1rem;}
   .toolbar-btn{font-size:0.75rem; font-family:'JetBrains Mono',monospace; color:var(--muted); padding:0.25rem 0.5rem; border-radius:9999px; background:transparent; white-space:nowrap;}
   .toolbar-btn:hover{color:var(--paper); background:rgba(255,255,255,0.06);}
+  .chip{font-size:0.75rem; padding:0.375rem 0.75rem; border-radius:9999px; white-space:nowrap;}
+  .tx-row-fg{touch-action:pan-y; user-select:none;}
+  .fab-btn{position:fixed; bottom:20px; right:20px; width:56px; height:56px; border-radius:9999px; display:flex; align-items:center; justify-content:center; font-size:28px; font-weight:700; box-shadow:0 6px 20px rgba(0,0,0,0.4); z-index:40; border:none;}
 </style>
 </head>
 <body>
-  <div id="boot-error" class="hidden" style="position:fixed;inset:0;z-index:999;background:#10151A;color:#ECEAE2;padding:24px;font-family:monospace;font-size:13px;overflow:auto;"></div>
+  <div id="bg-layer"><div class="bg-nebula"></div><div class="bg-stars"></div></div>
+  <div id="boot-error" class="hidden" style="position:fixed;inset:0;z-index:999;background:#000000;color:#F5F5F7;padding:24px;font-family:monospace;font-size:13px;overflow:auto;"></div>
 
-  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-8">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-8 pb-24">
 
-    <div class="flex items-end justify-between mb-3 flex-wrap gap-2">
-      <div>
-        <div class="text-xs tracking-[0.2em] uppercase mb-1" style="color:var(--muted)">Libro de cuentas · PEN · versión local</div>
-        <h1 class="font-display text-3xl sm:text-4xl font-bold">Panel de Gino</h1>
+    <div class="flex items-center justify-between mb-3 flex-wrap gap-3 header-glow">
+      <div class="flex items-center gap-3">
+        <div id="profile-avatar" class="rounded-full flex items-center justify-center font-display font-bold shrink-0" style="width:48px;height:48px;background:var(--amber);color:var(--ink);font-size:20px;">G</div>
+        <div>
+          <div class="flex items-baseline gap-1.5 flex-wrap">
+            <span class="font-display text-2xl sm:text-3xl font-bold leading-tight" style="color:var(--muted); font-weight:600;">Panel de</span>
+            <span id="profile-name-display" class="font-display text-2xl sm:text-3xl font-bold leading-tight"></span>
+            <input id="profile-name-input" class="hidden font-display text-lg font-bold" style="background:transparent; border:none; border-bottom:2px solid var(--amber); color:var(--paper); max-width:140px; padding:0 2px;" maxlength="20">
+            <button id="edit-name-btn" class="text-sm shrink-0" style="color:var(--muted)">✎</button>
+          </div>
+          <div id="header-balance" class="font-mono text-sm font-bold"><span style="color:var(--muted); font-weight:500;">Balance actual · </span><span id="header-balance-amount" class="tabular"></span></div>
+        </div>
       </div>
-      <div class="font-mono text-xs px-3 py-1.5 rounded-full" style="background:var(--ink-soft)" id="today-badge"></div>
+      <button id="pending-badge" class="hidden font-mono text-xs px-3 py-1.5 rounded-full" style="background:var(--coral-soft); color:var(--coral); border:1px solid var(--ink-line)"></button>
     </div>
 
     <div class="flex items-center justify-between mb-6 flex-wrap gap-2">
-      <div class="flex gap-1 rounded-full p-1" style="background:var(--ink-soft); border:1px solid var(--ink-line)">
-        <button id="tab-general-btn" class="text-sm px-4 py-1.5 rounded-full font-medium"></button>
-        <button id="tab-diario-btn" class="text-sm px-4 py-1.5 rounded-full font-medium"></button>
+      <div class="relative flex gap-1 rounded-full p-1" id="tab-switcher" style="background:var(--ink-soft); border:1px solid var(--ink-line);">
+        <div id="tab-pill" style="position:absolute; top:4px; bottom:4px; left:4px; width:60px; background:var(--paper); border-radius:9999px; transition: transform .32s cubic-bezier(.4,0,.2,1), width .32s cubic-bezier(.4,0,.2,1); z-index:0;"></div>
+        <button id="tab-general-btn" class="relative text-sm px-4 py-1.5 rounded-full font-medium" style="z-index:1; background:none;"></button>
+        <button id="tab-diario-btn" class="relative text-sm px-4 py-1.5 rounded-full font-medium" style="z-index:1; background:none;"></button>
       </div>
       <div class="flex items-center gap-1 rounded-full pl-3 pr-1 py-1" style="background:var(--ink-soft); border:1px solid var(--ink-line)">
         <span id="save-status" class="text-xs font-mono mr-1" style="color:var(--mint)">● guardado</span>
@@ -56,31 +124,102 @@
 
     <!-- PANEL GENERAL -->
     <div id="panel-general">
+
+      <!-- 1. Resumen -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+        <div class="card card-hero-mint p-5">
+          <div class="text-xs uppercase tracking-wide mb-2" style="color:var(--mint)">01 · Ingresos</div>
+          <div class="flex items-center justify-between gap-2">
+            <div id="sum-ingresos" class="font-mono text-2xl font-bold tabular"></div>
+            <div class="relative shrink-0" style="width:104px;">
+              <div id="spark-ingreso-label" class="hidden absolute -top-5 right-0 text-[10px] font-mono px-1.5 py-0.5 rounded" style="background:var(--ink-soft); color:var(--paper); white-space:nowrap; z-index:2; box-shadow:0 2px 8px rgba(0,0,0,0.4);"></div>
+              <svg id="spark-ingreso" viewBox="0 0 100 32" style="width:104px;height:34px; touch-action:none;" preserveAspectRatio="none"></svg>
+            </div>
+          </div>
+        </div>
+        <div class="card card-hero-coral p-5">
+          <div class="text-xs uppercase tracking-wide mb-2" style="color:var(--coral)">02 · Egresos</div>
+          <div class="flex items-center justify-between gap-2">
+            <div id="sum-egresos" class="font-mono text-2xl font-bold tabular"></div>
+            <div class="relative shrink-0" style="width:104px;">
+              <div id="spark-egreso-label" class="hidden absolute -top-5 right-0 text-[10px] font-mono px-1.5 py-0.5 rounded" style="background:var(--ink-soft); color:var(--paper); white-space:nowrap; z-index:2; box-shadow:0 2px 8px rgba(0,0,0,0.4);"></div>
+              <svg id="spark-egreso" viewBox="0 0 100 32" style="width:104px;height:34px; touch-action:none;" preserveAspectRatio="none"></svg>
+            </div>
+          </div>
+        </div>
+        <div class="card card-hero p-5">
+          <div class="text-xs uppercase tracking-wide mb-2" style="color:var(--muted)">03 · Balance neto</div>
+          <div id="sum-balance" class="font-mono text-2xl font-bold tabular"></div>
+        </div>
+      </div>
+
+      <!-- 2. Nuevo movimiento (colapsable) -->
+      <div class="card p-5 mb-6">
+        <button type="button" id="tx-form-toggle" class="w-full flex items-center justify-between" style="background:none; padding:0;">
+          <span class="text-xs uppercase tracking-wide" style="color:var(--muted)">+ Nuevo movimiento</span>
+          <span id="tx-form-chevron" class="text-sm" style="color:var(--muted); display:inline-block; transition:transform .25s ease;">⌄</span>
+        </button>
+        <div id="tx-form-body" style="max-height:0; overflow:hidden; opacity:0; transition:max-height .32s ease, opacity .25s ease;">
+        <div style="padding-top:14px;">
+        <div class="flex items-center justify-end mb-3">
+          <button id="manage-categories-btn" class="text-xs font-mono px-2 py-1 rounded" style="color:var(--muted); border:1px solid var(--ink-line)">🏷️ categorías</button>
+        </div>
+        <form id="tx-form" class="grid grid-cols-2 sm:grid-cols-6 gap-2">
+          <div class="col-span-2 sm:col-span-1 flex rounded-lg overflow-hidden" style="border:1px solid var(--ink-line)">
+            <button type="button" id="tx-type-ingreso" class="flex-1 text-xs font-medium py-2">Ingreso</button>
+            <button type="button" id="tx-type-egreso" class="flex-1 text-xs font-medium py-2">Egreso</button>
+          </div>
+          <div id="category-chips" class="col-span-2 sm:col-span-5 flex flex-wrap gap-1.5 items-center"></div>
+
+          <div class="flex gap-1 col-span-2 sm:col-span-1">
+            <input type="date" id="tx-date" class="text-sm rounded-lg px-2 py-2 w-full" style="background:var(--ink); border:1px solid var(--ink-line); color:var(--paper)">
+            <button type="button" id="tx-date-yesterday" class="text-xs px-2 rounded-lg shrink-0" style="border:1px solid var(--ink-line); color:var(--muted)">Ayer</button>
+          </div>
+          <select id="tx-category" class="text-sm rounded-lg px-2 py-2 col-span-1" style="background:var(--ink); border:1px solid var(--ink-line); color:var(--paper)"></select>
+          <div id="new-category-row" class="hidden col-span-2 sm:col-span-1 flex gap-1">
+            <input id="new-category-input" placeholder="Nueva categoría" class="text-sm rounded-lg px-2 py-2 w-full" style="background:var(--ink); border:1px solid var(--ink-line); color:var(--paper)">
+            <button type="button" id="new-category-ok" class="text-xs px-2 rounded-lg shrink-0" style="background:var(--amber); color:var(--ink)">OK</button>
+          </div>
+          <input type="number" step="0.01" id="tx-amount" placeholder="Monto (S/)" class="text-sm rounded-lg px-3 py-2 font-mono col-span-1" style="background:var(--ink); border:1px solid var(--ink-line); color:var(--paper)" required>
+          <input type="text" id="tx-note" placeholder="Nota (opcional)" class="text-sm rounded-lg px-3 py-2 col-span-2 sm:col-span-1" style="background:var(--ink); border:1px solid var(--ink-line); color:var(--paper)">
+          <button type="submit" class="text-sm font-medium py-2 rounded-lg col-span-2 sm:col-span-1" style="background:var(--amber); color:var(--ink)">Agregar</button>
+        </form>
+        </div>
+        </div>
+      </div>
+
+      <!-- 2b. Por pagar (colapsable) -->
+      <div class="card p-5 mb-6" id="bills-card">
+        <button type="button" id="bills-toggle" class="w-full flex items-center justify-between" style="background:none; padding:0;">
+          <span class="text-xs uppercase tracking-wide flex items-center gap-2" style="color:var(--muted)">Por pagar <span id="bills-header-summary" class="font-mono text-[11px]"></span></span>
+          <span id="bills-chevron" class="text-sm" style="color:var(--muted); display:inline-block; transition:transform .25s ease;">⌄</span>
+        </button>
+        <div id="bills-body" style="max-height:0; overflow:hidden; opacity:0; transition:max-height .32s ease, opacity .25s ease;">
+        <div style="padding-top:14px;">
+        <div id="bills-list" class="space-y-1.5 mb-3"></div>
+        <form id="bill-form" class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+          <input type="text" id="bill-name" placeholder="Nombre (ej. Alquiler)" class="text-sm rounded-lg px-3 py-2 col-span-2 sm:col-span-2" style="background:var(--ink); border:1px solid var(--ink-line); color:var(--paper)" required>
+          <input type="number" step="0.01" id="bill-amount" placeholder="Monto (S/)" class="text-sm rounded-lg px-3 py-2 font-mono col-span-1" style="background:var(--ink); border:1px solid var(--ink-line); color:var(--paper)" required>
+          <input type="date" id="bill-date" class="text-sm rounded-lg px-2 py-2 col-span-1" style="background:var(--ink); border:1px solid var(--ink-line); color:var(--paper)">
+          <select id="bill-category" class="text-sm rounded-lg px-2 py-2 col-span-2 sm:col-span-1" style="background:var(--ink); border:1px solid var(--ink-line); color:var(--paper)"></select>
+          <button type="submit" class="text-xs font-medium py-2 rounded-lg col-span-2 sm:col-span-5" style="border:1px solid var(--ink-line); color:var(--muted)">+ Agregar pendiente</button>
+        </form>
+        </div>
+        </div>
+      </div>
+
+      <!-- 3. Pulso -->
       <div class="card p-4 mb-6">
         <div class="flex items-center justify-between mb-2">
           <span class="text-xs uppercase tracking-wide" style="color:var(--muted)">Pulso de saldo — acumulado</span>
-          <span id="pulse-balance" class="font-mono text-sm font-bold"></span>
+          <span id="pulse-balance" class="font-mono text-sm font-bold tabular"></span>
         </div>
         <div id="pulse-svg-wrap"></div>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-        <div class="rounded-2xl p-5" style="background:var(--mint-soft); border:1px solid var(--ink-line)">
-          <div class="text-xs uppercase tracking-wide mb-2" style="color:var(--mint)">01 · Ingresos</div>
-          <div id="sum-ingresos" class="font-mono text-2xl font-bold"></div>
-        </div>
-        <div class="rounded-2xl p-5" style="background:var(--coral-soft); border:1px solid var(--ink-line)">
-          <div class="text-xs uppercase tracking-wide mb-2" style="color:var(--coral)">02 · Egresos</div>
-          <div id="sum-egresos" class="font-mono text-2xl font-bold"></div>
-        </div>
-        <div class="card p-5">
-          <div class="text-xs uppercase tracking-wide mb-2" style="color:var(--muted)">03 · Balance neto</div>
-          <div id="sum-balance" class="font-mono text-2xl font-bold"></div>
-        </div>
-      </div>
-
+      <!-- 4. Gauge + Donut -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-        <div class="card p-5">
+        <div class="card card-hero p-5">
           <div class="flex items-center justify-between mb-2">
             <span class="text-xs uppercase tracking-wide" style="color:var(--muted)">Velocímetro de ahorro</span>
             <button id="goal-edit-toggle" class="text-xs font-mono px-2 py-1 rounded" style="color:var(--amber); border:1px solid var(--amber)">editar</button>
@@ -102,25 +241,7 @@
         </div>
       </div>
 
-      <div class="card p-5 mb-6">
-        <div class="text-xs uppercase tracking-wide mb-3" style="color:var(--muted)">+ Nuevo movimiento</div>
-        <form id="tx-form" class="grid grid-cols-2 sm:grid-cols-6 gap-2">
-          <div class="col-span-2 sm:col-span-1 flex rounded-lg overflow-hidden" style="border:1px solid var(--ink-line)">
-            <button type="button" id="tx-type-ingreso" class="flex-1 text-xs font-medium py-2">Ingreso</button>
-            <button type="button" id="tx-type-egreso" class="flex-1 text-xs font-medium py-2">Egreso</button>
-          </div>
-          <input type="date" id="tx-date" class="text-sm rounded-lg px-2 py-2" style="background:var(--ink); border:1px solid var(--ink-line); color:var(--paper)">
-          <select id="tx-category" class="text-sm rounded-lg px-2 py-2" style="background:var(--ink); border:1px solid var(--ink-line); color:var(--paper)"></select>
-          <div id="new-category-row" class="hidden col-span-2 sm:col-span-1 flex gap-1">
-            <input id="new-category-input" placeholder="Nueva categoría" class="text-sm rounded-lg px-2 py-2 w-full" style="background:var(--ink); border:1px solid var(--ink-line); color:var(--paper)">
-            <button type="button" id="new-category-ok" class="text-xs px-2 rounded-lg shrink-0" style="background:var(--amber); color:var(--ink)">OK</button>
-          </div>
-          <input type="number" step="0.01" id="tx-amount" placeholder="Monto (S/)" class="text-sm rounded-lg px-3 py-2 font-mono" style="background:var(--ink); border:1px solid var(--ink-line); color:var(--paper)" required>
-          <input type="text" id="tx-note" placeholder="Nota (opcional)" class="text-sm rounded-lg px-3 py-2 col-span-2 sm:col-span-1" style="background:var(--ink); border:1px solid var(--ink-line); color:var(--paper)">
-          <button type="submit" class="text-sm font-medium py-2 rounded-lg col-span-2 sm:col-span-1" style="background:var(--amber); color:var(--ink)">Agregar</button>
-        </form>
-      </div>
-
+      <!-- 5. Lista -->
       <div class="card p-5">
         <div class="flex items-center justify-between mb-3 flex-wrap gap-2">
           <span class="text-xs uppercase tracking-wide" style="color:var(--muted)">Movimientos</span>
@@ -130,7 +251,14 @@
             <button data-filter="egreso" class="text-xs px-3 py-1 rounded-full capitalize">Egresos</button>
           </div>
         </div>
-        <div id="tx-list" class="space-y-1"></div>
+        <div class="flex gap-1 flex-wrap mb-3" id="date-filter-buttons">
+          <button data-datefilter="todos" class="text-xs px-3 py-1 rounded-full">Todos</button>
+          <button data-datefilter="hoy" class="text-xs px-3 py-1 rounded-full">Hoy</button>
+          <button data-datefilter="ayer" class="text-xs px-3 py-1 rounded-full">Ayer</button>
+          <button data-datefilter="semana" class="text-xs px-3 py-1 rounded-full">Esta semana</button>
+        </div>
+        <div class="text-xs mb-2" style="color:var(--muted)">Desliza un movimiento hacia la izquierda para editar o borrar.</div>
+        <div id="tx-list" class="space-y-1.5"></div>
       </div>
     </div>
 
@@ -199,13 +327,67 @@
     <div class="text-center text-xs mt-6" style="color:var(--muted)" id="storage-note"></div>
   </div>
 
+  <!-- FAB -->
+  <button id="fab-add-btn" class="fab-btn" style="background:var(--amber); color:var(--ink);">+</button>
+
+  <!-- FAB QUICK ADD MODAL -->
+  <div id="fab-modal" class="modal-overlay hidden">
+    <div class="card p-5 max-w-md w-full">
+      <div class="text-sm font-medium mb-3">Registro rápido</div>
+      <div class="flex rounded-lg overflow-hidden mb-3" style="border:1px solid var(--ink-line)">
+        <button type="button" id="fab-type-ingreso" class="flex-1 text-xs font-medium py-2">Ingreso</button>
+        <button type="button" id="fab-type-egreso" class="flex-1 text-xs font-medium py-2">Egreso</button>
+      </div>
+      <div id="fab-category-chips" class="flex flex-wrap gap-1.5 mb-2"></div>
+      <select id="fab-tx-category" class="text-sm rounded-lg px-2 py-2 w-full mb-2" style="background:var(--ink); border:1px solid var(--ink-line); color:var(--paper)"></select>
+      <div class="flex gap-1 mb-2">
+        <input type="date" id="fab-tx-date" class="text-sm rounded-lg px-2 py-2 flex-1" style="background:var(--ink); border:1px solid var(--ink-line); color:var(--paper)">
+        <button type="button" id="fab-date-yesterday" class="text-xs px-3 rounded-lg shrink-0" style="border:1px solid var(--ink-line); color:var(--muted)">Ayer</button>
+      </div>
+      <div id="fab-new-category-row" class="hidden flex gap-1 mb-2">
+        <input id="fab-new-category-input" placeholder="Nueva categoría" class="text-sm rounded-lg px-2 py-2 w-full" style="background:var(--ink); border:1px solid var(--ink-line); color:var(--paper)">
+        <button type="button" id="fab-new-category-ok" class="text-xs px-2 rounded-lg shrink-0" style="background:var(--amber); color:var(--ink)">OK</button>
+      </div>
+      <input type="number" step="0.01" id="fab-tx-amount" placeholder="Monto (S/)" class="text-sm rounded-lg px-3 py-2 font-mono w-full mb-2" style="background:var(--ink); border:1px solid var(--ink-line); color:var(--paper)">
+      <input type="text" id="fab-tx-note" placeholder="Nota (opcional)" class="text-sm rounded-lg px-3 py-2 w-full mb-3" style="background:var(--ink); border:1px solid var(--ink-line); color:var(--paper)">
+      <div class="flex gap-2">
+        <button id="fab-save-btn" class="flex-1 text-sm font-medium py-2 rounded-lg" style="background:var(--amber); color:var(--ink)">Agregar</button>
+        <button id="fab-cancel-btn" class="text-sm font-medium py-2 px-3 rounded-lg" style="border:1px solid var(--ink-line); color:var(--muted)">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CATEGORY MANAGEMENT MODAL -->
+  <div id="category-modal" class="modal-overlay hidden">
+    <div class="card p-5 max-w-md w-full">
+      <div class="text-sm font-medium mb-3">Gestionar categorías</div>
+      <div class="mb-4">
+        <div class="text-xs uppercase tracking-wide mb-2" style="color:var(--mint)">Ingresos</div>
+        <div id="cat-modal-income" class="flex flex-wrap gap-1.5 mb-2"></div>
+        <div class="flex gap-1">
+          <input id="cat-modal-income-input" placeholder="Nueva categoría de ingreso" class="text-sm rounded-lg px-2 py-2 w-full" style="background:var(--ink); border:1px solid var(--ink-line); color:var(--paper)">
+          <button type="button" id="cat-modal-income-add" class="text-xs px-2 rounded-lg shrink-0" style="background:var(--mint); color:var(--ink)">+</button>
+        </div>
+      </div>
+      <div class="mb-2">
+        <div class="text-xs uppercase tracking-wide mb-2" style="color:var(--coral)">Egresos</div>
+        <div id="cat-modal-expense" class="flex flex-wrap gap-1.5 mb-2"></div>
+        <div class="flex gap-1">
+          <input id="cat-modal-expense-input" placeholder="Nueva categoría de gasto" class="text-sm rounded-lg px-2 py-2 w-full" style="background:var(--ink); border:1px solid var(--ink-line); color:var(--paper)">
+          <button type="button" id="cat-modal-expense-add" class="text-xs px-2 rounded-lg shrink-0" style="background:var(--coral); color:var(--ink)">+</button>
+        </div>
+      </div>
+      <button id="cat-modal-close" class="w-full text-sm font-medium py-2 rounded-lg mt-2" style="border:1px solid var(--ink-line); color:var(--muted)">Cerrar</button>
+    </div>
+  </div>
+
   <!-- CONFIRM MODAL -->
   <div id="confirm-modal" class="modal-overlay hidden">
     <div class="card p-5 max-w-sm w-full">
-      <div class="text-sm font-medium mb-1">¿Borrar este registro?</div>
+      <div class="text-sm font-medium mb-1">¿Confirmar?</div>
       <div id="confirm-message" class="text-xs mb-4" style="color:var(--muted)"></div>
       <div class="flex gap-2">
-        <button id="confirm-yes" class="flex-1 text-sm font-medium py-2 rounded-lg" style="background:var(--coral); color:var(--ink)">Sí, borrar</button>
+        <button id="confirm-yes" class="flex-1 text-sm font-medium py-2 rounded-lg" style="background:var(--coral); color:var(--ink)">Sí, continuar</button>
         <button id="confirm-no" class="flex-1 text-sm font-medium py-2 rounded-lg" style="border:1px solid var(--ink-line); color:var(--muted)">Cancelar</button>
       </div>
     </div>
@@ -235,11 +417,17 @@
 <script>
 try {
 
-const COLORS = { ink:"#10151A", inkSoft:"#1B232B", inkLine:"#2A3540", paper:"#ECEAE2", mint:"#3EB489", mintSoft:"#2C4A3E", coral:"#E85D4C", coralSoft:"#4A2C28", amber:"#F2A93B", steel:"#5C7C8A", muted:"#8B95A1" };
-const CATEGORY_COLORS = [COLORS.coral, COLORS.amber, COLORS.steel, "#B94434", "#C98423", "#3E6E7A", "#8A6A4A"];
+const COLORS = { ink:"#000000", inkSoft:"#1C1C1E", inkLine:"rgba(255,255,255,0.09)", paper:"#F5F5F7", mint:"#30D158", mintSoft:"rgba(48,209,88,0.15)", coral:"#FF453A", coralSoft:"rgba(255,69,58,0.15)", amber:"#FF9F0A", steel:"#64D2FF", muted:"#98989D" };
+const CATEGORY_COLORS = [COLORS.coral, COLORS.amber, COLORS.steel, "#BF5AF2", "#FF375F", "#5E5CE6", "#AC8E68"];
 const DEFAULT_EXPENSE_CATEGORIES = ["Vivienda","Servicios","Comida","Transporte","Entretenimiento","Salud","Otros"];
 const DEFAULT_INCOME_CATEGORIES = ["Consultoría Odoo","Negocio","Otros"];
-const KEYS = { tx:"finanzas-gino-transactions", goal:"finanzas-gino-goal", daily:"finanzas-gino-daily-log", cat:"finanzas-gino-categories" };
+const KEYS = { tx:"finanzas-gino-transactions", goal:"finanzas-gino-goal", daily:"finanzas-gino-daily-log", cat:"finanzas-gino-categories", bills:"finanzas-gino-bills", profile:"finanzas-gino-profile" };
+const SWIPE_MAX = -128;
+const SEED_PROFILE = {name:"Gino"};
+
+function sameDay(a,b){ return a.getFullYear()===b.getFullYear() && a.getMonth()===b.getMonth() && a.getDate()===b.getDate(); }
+function todayISO(){ return new Date().toISOString().slice(0,10); }
+function yesterdayISO(){ const d=new Date(); d.setDate(d.getDate()-1); return d.toISOString().slice(0,10); }
 
 const SEED_TX = [
   {id:"s1",type:"ingreso",date:"2026-08-01",category:"Consultoría Odoo",amount:3500,note:"Pago mensual Drayer"},
@@ -253,7 +441,15 @@ const SEED_TX = [
   {id:"s9",type:"egreso",date:"2026-08-11",category:"Otros",amount:250,note:"Equipo de grabación"},
 ];
 const SEED_GOAL = {name:"Fondo de emergencia", target:5000, current:1800};
-const SEED_CATEGORIES = {income:[], expense:[]};
+const SEED_BILLS = (function(){
+  const d = new Date(); const y=d.getFullYear(); const m=d.getMonth();
+  function mk(day){ return y+"-"+String(m+1).padStart(2,'0')+"-"+String(day).padStart(2,'0'); }
+  return [
+    {id:"b1", name:"Alquiler", category:"Vivienda", amount:900, dueDate:mk(28), paid:false},
+    {id:"b2", name:"Internet", category:"Servicios", amount:120, dueDate:mk(20), paid:false},
+  ];
+})();
+const SEED_CATEGORIES = {income:{added:[],removed:[]}, expense:{added:[],removed:[]}};
 const SEED_DAILY = (function(){ var n=new Date(); var y=n.getFullYear(); var m=n.getMonth();
   function mk(d){ return y+"-"+String(m+1).padStart(2,'0')+"-"+String(d).padStart(2,'0'); }
   var o={};
@@ -266,7 +462,14 @@ const SEED_DAILY = (function(){ var n=new Date(); var y=n.getFullYear(); var m=n
   return o;
 })();
 
-function money(n){ return new Intl.NumberFormat('es-PE',{style:'currency',currency:'PEN',maximumFractionDigits:0}).format(n||0); }
+function money(n){
+  n = Number(n)||0;
+  const neg = n < 0;
+  const fixed = Math.abs(n).toFixed(2);
+  const parts = fixed.split('.');
+  const withThousands = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  return (neg?'-':'') + 'S/ ' + withThousands + ',' + parts[1];
+}
 function uid(){ return Date.now()+"-"+Math.random().toString(36).slice(2,7); }
 function dstr(y,m,d){ return y+"-"+String(m+1).padStart(2,'0')+"-"+String(d).padStart(2,'0'); }
 function polar(cx,cy,r,a){ const rad=a*Math.PI/180; return {x:cx+r*Math.cos(rad), y:cy+r*Math.sin(rad)}; }
@@ -290,53 +493,295 @@ function flashSave(text, isError){
   flashTimer = setTimeout(function(){ el.textContent='● guardado'; el.style.color=COLORS.mint; }, 2000);
 }
 
+function normalizeCategories(cat){
+  function norm(part){
+    if(Array.isArray(part)) return {added:part.slice(), removed:[]};
+    if(part && typeof part === 'object') return {added:(part.added||[]).slice(), removed:(part.removed||[]).slice()};
+    return {added:[], removed:[]};
+  }
+  return { income: norm(cat && cat.income), expense: norm(cat && cat.expense) };
+}
+
 let state = {
   transactions: loadJSON(KEYS.tx, SEED_TX),
   goal: loadJSON(KEYS.goal, SEED_GOAL),
   dailyLog: loadJSON(KEYS.daily, SEED_DAILY),
-  categories: loadJSON(KEYS.cat, SEED_CATEGORIES),
+  categories: normalizeCategories(loadJSON(KEYS.cat, SEED_CATEGORIES)),
+  bills: loadJSON(KEYS.bills, SEED_BILLS),
+  profile: loadJSON(KEYS.profile, SEED_PROFILE),
   tab: 'general',
   filter: 'todos',
+  dateFilter: 'todos',
   month: (function(){ const n=new Date(); return {y:n.getFullYear(), m:n.getMonth()}; })(),
   selectedDay: null,
   dayFormWorked: true,
   pendingDelete: null,
 };
 
-function incomeCategories(){ return DEFAULT_INCOME_CATEGORIES.concat(state.categories.income.filter(function(c){return DEFAULT_INCOME_CATEGORIES.indexOf(c)===-1;})); }
-function expenseCategories(){ return DEFAULT_EXPENSE_CATEGORIES.concat(state.categories.expense.filter(function(c){return DEFAULT_EXPENSE_CATEGORIES.indexOf(c)===-1;})); }
+function incomeCategories(){
+  const c = state.categories.income;
+  return DEFAULT_INCOME_CATEGORIES.concat(c.added.filter(function(x){return DEFAULT_INCOME_CATEGORIES.indexOf(x)===-1;}))
+    .filter(function(x){ return c.removed.indexOf(x)===-1; });
+}
+function expenseCategories(){
+  const c = state.categories.expense;
+  return DEFAULT_EXPENSE_CATEGORIES.concat(c.added.filter(function(x){return DEFAULT_EXPENSE_CATEGORIES.indexOf(x)===-1;}))
+    .filter(function(x){ return c.removed.indexOf(x)===-1; });
+}
+
+function addCategory(type, name){
+  const key = type==='ingreso' ? 'income' : 'expense';
+  const c = state.categories[key];
+  const ri = c.removed.indexOf(name);
+  if(ri!==-1) c.removed.splice(ri,1);
+  const defaults = type==='ingreso'?DEFAULT_INCOME_CATEGORIES:DEFAULT_EXPENSE_CATEGORIES;
+  if(c.added.indexOf(name)===-1 && defaults.indexOf(name)===-1) c.added.push(name);
+  saveJSON(KEYS.cat, state.categories);
+}
+
+function deleteCategory(type, name){
+  const key = type==='ingreso' ? 'income' : 'expense';
+  const list = type==='ingreso'?incomeCategories():expenseCategories();
+  if(list.length<=1){ alert('Debe quedar al menos una categoría de este tipo.'); return; }
+  const usageCount = state.transactions.filter(function(t){return t.type===type && t.category===name;}).length;
+  const remaining = list.filter(function(x){return x!==name;});
+  const fallback = remaining.indexOf('Otros')!==-1 ? 'Otros' : remaining[0];
+  function doDelete(){
+    const c = state.categories[key];
+    const ai = c.added.indexOf(name);
+    if(ai!==-1) c.added.splice(ai,1);
+    if(c.removed.indexOf(name)===-1) c.removed.push(name);
+    if(usageCount>0){
+      state.transactions = state.transactions.map(function(t){
+        if(t.type===type && t.category===name) return Object.assign({}, t, {category:fallback});
+        return t;
+      });
+      saveJSON(KEYS.tx, state.transactions);
+    }
+    saveJSON(KEYS.cat, state.categories);
+    renderCategorySelect();
+    renderCategorySelectInto('fab-tx-category', fabTxType);
+    renderCategoryChips(''); renderCategoryChips('fab-');
+    renderCategoryModal();
+    safeCall(renderAll);
+  }
+  if(usageCount>0){
+    openConfirm('"'+name+'" tiene '+usageCount+' movimiento(s). Se reasignarán a "'+fallback+'". ¿Borrar de todos modos?', doDelete);
+  } else {
+    doDelete();
+  }
+}
+
+function categoryChipsFor(type, currentVal){
+  const list = type==='ingreso'?incomeCategories():expenseCategories();
+  const counts = {};
+  state.transactions.filter(function(t){return t.type===type;}).forEach(function(t){ counts[t.category]=(counts[t.category]||0)+1; });
+  let sorted = list.slice().sort(function(a,b){ return (counts[b]||0)-(counts[a]||0); });
+  let chips = sorted.slice(0,4);
+  if(currentVal && chips.indexOf(currentVal)===-1 && list.indexOf(currentVal)!==-1){
+    chips = [currentVal].concat(chips).slice(0,4);
+  }
+  return chips;
+}
 
 let currentTxType = 'egreso';
+let fabTxType = 'egreso';
 let editingTxId = null, editType = 'egreso';
+let swipeState = { activeEl:null, startX:0, startY:0, baseX:0, dragging:false, axisLocked:null, openRow:null };
+
+function animateNumber(el, toValue, colorFn){
+  if(!el) return;
+  const fromValue = parseFloat(el.dataset.rawValue || '0');
+  if(Math.abs(fromValue-toValue) < 0.005){ el.textContent = money(toValue); if(colorFn) colorFn(toValue); el.dataset.rawValue = toValue; return; }
+  const duration = 500;
+  const startTime = performance.now();
+  function step(now){
+    const t = Math.min(1, (now-startTime)/duration);
+    const eased = 1 - Math.pow(1-t, 3);
+    const current = fromValue + (toValue-fromValue)*eased;
+    el.textContent = money(current);
+    if(colorFn) colorFn(current);
+    if(t<1) requestAnimationFrame(step);
+    else { el.textContent = money(toValue); if(colorFn) colorFn(toValue); }
+  }
+  el.dataset.rawValue = toValue;
+  requestAnimationFrame(step);
+}
+
+function sparklineData(type, days){
+  days = days || 14;
+  const today = new Date(); today.setHours(0,0,0,0);
+  const buckets = [];
+  for(let i=days-1;i>=0;i--){
+    const d = new Date(today); d.setDate(d.getDate()-i);
+    const key = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    const sum = state.transactions.filter(function(t){return t.type===type && t.date===key;}).reduce(function(s,t){return s+t.amount;},0);
+    buckets.push({date:key, value:sum});
+  }
+  return buckets;
+}
+
+function renderSparkline(type, svgId, color){
+  const data = sparklineData(type, 14);
+  const values = data.map(function(d){return d.value;});
+  const max = Math.max.apply(null, values.concat([0]));
+  const min = Math.min.apply(null, values.concat([0]));
+  const range = (max-min) || 1;
+  const W=100, H=32, PAD=2;
+  const stepX = data.length>1 ? (W-PAD*2)/(data.length-1) : 0;
+  const coords = data.map(function(d,i){
+    const x = PAD + i*stepX;
+    const y = H-PAD-((d.value-min)/range)*(H-PAD*2);
+    return {x:x, y:y, date:d.date, value:d.value};
+  });
+  const hasMovement = values.some(function(v){ return v>0; });
+  const path = coords.map(function(c,i){ return (i===0?'M':'L')+c.x.toFixed(1)+' '+c.y.toFixed(1); }).join(' ');
+  const svg = document.getElementById(svgId);
+  if(!hasMovement){
+    svg.innerHTML = '<line x1="'+PAD+'" y1="'+(H/2)+'" x2="'+(W-PAD)+'" y2="'+(H/2)+'" stroke="'+color+'" stroke-width="1.5" stroke-dasharray="2 3" opacity="0.35"/>';
+  } else {
+    svg.innerHTML = '<path d="'+path+'" fill="none" stroke="'+color+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>'+
+      '<circle id="'+svgId+'-dot" cx="-10" cy="-10" r="2.8" fill="'+color+'" style="display:none"/>';
+  }
+  svg.dataset.points = JSON.stringify(coords);
+}
+
+function renderSparklines(){
+  renderSparkline('ingreso', 'spark-ingreso', COLORS.mint);
+  renderSparkline('egreso', 'spark-egreso', COLORS.coral);
+}
+
+let sparkActive = {};
+function handleSparkTouch(svgId, labelId, e){
+  const svg = document.getElementById(svgId);
+  const label = document.getElementById(labelId);
+  const points = JSON.parse(svg.dataset.points || '[]');
+  if(points.length===0) return;
+  const rect = svg.getBoundingClientRect();
+  const relX = (e.clientX - rect.left) / rect.width * 100;
+  let nearest = points[0], best = Infinity;
+  points.forEach(function(p){ const d = Math.abs(p.x-relX); if(d<best){ best=d; nearest=p; } });
+  const dot = document.getElementById(svgId+'-dot');
+  if(dot){ dot.style.display='block'; dot.setAttribute('cx', nearest.x); dot.setAttribute('cy', nearest.y); }
+  const dateLabel = new Date(nearest.date+'T00:00:00').toLocaleDateString('es-PE',{day:'numeric',month:'short'});
+  label.textContent = dateLabel + ' · ' + money(nearest.value);
+  label.classList.remove('hidden');
+}
+function hideSparkPreview(svgId, labelId){
+  const label = document.getElementById(labelId);
+  if(label) label.classList.add('hidden');
+  const dot = document.getElementById(svgId+'-dot');
+  if(dot) dot.style.display = 'none';
+}
+function attachSparklineTouch(svgId, labelId){
+  const svg = document.getElementById(svgId);
+  sparkActive[svgId] = false;
+  svg.addEventListener('pointerdown', function(e){ sparkActive[svgId]=true; handleSparkTouch(svgId, labelId, e); });
+  svg.addEventListener('pointermove', function(e){ if(sparkActive[svgId]) handleSparkTouch(svgId, labelId, e); });
+  svg.addEventListener('pointerup', function(){ sparkActive[svgId]=false; setTimeout(function(){ hideSparkPreview(svgId, labelId); }, 900); });
+  svg.addEventListener('pointerleave', function(){ if(sparkActive[svgId]){ sparkActive[svgId]=false; hideSparkPreview(svgId, labelId); } });
+}
+
+function toggleDisclosure(bodyId, chevronId, forceOpen){
+  const body = document.getElementById(bodyId);
+  const chevron = document.getElementById(chevronId);
+  const isOpen = body.dataset.open === '1';
+  const open = forceOpen!==undefined ? forceOpen : !isOpen;
+  if(open){
+    body.style.maxHeight = '900px';
+    body.style.opacity = '1';
+    body.dataset.open = '1';
+    chevron.style.transform = 'rotate(180deg)';
+  } else {
+    body.style.maxHeight = '0px';
+    body.style.opacity = '0';
+    body.dataset.open = '0';
+    chevron.style.transform = 'rotate(0deg)';
+  }
+}
 
 function safeCall(fn){ try{ fn(); } catch(err){ console.error('Panel error:', err); } }
 
 function init(){
-  // --- attach all listeners FIRST so the UI is interactive even if rendering has an issue ---
   document.getElementById('tab-general-btn').onclick = function(){ setTab('general'); };
   document.getElementById('tab-diario-btn').onclick = function(){ setTab('diario'); };
   document.getElementById('tx-type-ingreso').onclick = function(){ setTxType('ingreso'); };
   document.getElementById('tx-type-egreso').onclick = function(){ setTxType('egreso'); };
   document.getElementById('tx-category').onchange = function(e){
     document.getElementById('new-category-row').classList.toggle('hidden', e.target.value !== '__new__');
+    renderCategoryChips('');
   };
   document.getElementById('new-category-ok').onclick = function(){
     const v = document.getElementById('new-category-input').value.trim();
     if(!v) return;
-    const key = currentTxType === 'ingreso' ? 'income' : 'expense';
-    if(state.categories[key].indexOf(v) === -1) state.categories[key].push(v);
-    saveJSON(KEYS.cat, state.categories);
+    addCategory(currentTxType, v);
     document.getElementById('new-category-input').value='';
     document.getElementById('new-category-row').classList.add('hidden');
     renderCategorySelect();
     document.getElementById('tx-category').value = v;
+    renderCategoryChips('');
   };
   document.getElementById('tx-form').onsubmit = handleAddTx;
+  document.getElementById('category-chips').onclick = function(e){
+    const btn = e.target.closest('[data-chip]'); if(!btn) return;
+    document.getElementById('tx-category').value = btn.dataset.chip;
+    document.getElementById('new-category-row').classList.add('hidden');
+    renderCategoryChips('');
+  };
   document.getElementById('filter-buttons').onclick = function(e){
     const btn = e.target.closest('[data-filter]'); if(!btn) return;
     state.filter = btn.dataset.filter; renderTxList(); renderFilterButtons();
   };
   document.getElementById('tx-list').onclick = handleTxListClick;
+  attachSwipeHandlers('tx-list');
+  document.getElementById('date-filter-buttons').onclick = function(e){
+    const btn = e.target.closest('[data-datefilter]'); if(!btn) return;
+    state.dateFilter = btn.dataset.datefilter; renderTxList(); renderDateFilterButtons();
+  };
+  document.getElementById('tx-date-yesterday').onclick = function(){ document.getElementById('tx-date').value = yesterdayISO(); };
+  document.getElementById('fab-date-yesterday').onclick = function(){ document.getElementById('fab-tx-date').value = yesterdayISO(); };
+
+  document.getElementById('bill-form').onsubmit = function(e){
+    e.preventDefault();
+    const amount = parseFloat(document.getElementById('bill-amount').value);
+    const name = document.getElementById('bill-name').value.trim();
+    if(!amount || amount<=0 || !name) return;
+    const bill = {
+      id: uid(), name: name, amount: amount,
+      dueDate: document.getElementById('bill-date').value || todayISO(),
+      category: document.getElementById('bill-category').value,
+      paid: false,
+    };
+    state.bills.push(bill);
+    saveJSON(KEYS.bills, state.bills);
+    document.getElementById('bill-name').value=''; document.getElementById('bill-amount').value='';
+    renderBills(); renderHeader();
+  };
+  document.getElementById('bills-list').onclick = function(e){
+    const payBtn = e.target.closest('[data-payid]');
+    const delBtn = e.target.closest('[data-delbill]');
+    if(payBtn) handleMarkPaid(payBtn.dataset.payid);
+    if(delBtn) handleDeleteBill(delBtn.dataset.delbill);
+  };
+  document.getElementById('pending-badge').onclick = function(){
+    toggleDisclosure('bills-body', 'bills-chevron', true);
+    document.getElementById('bills-card').scrollIntoView({behavior:'smooth', block:'center'});
+  };
+
+  document.getElementById('manage-categories-btn').onclick = function(){ renderCategoryModal(); document.getElementById('category-modal').classList.remove('hidden'); };
+  document.getElementById('cat-modal-close').onclick = function(){ document.getElementById('category-modal').classList.add('hidden'); };
+  document.getElementById('cat-modal-income').onclick = function(e){ const b=e.target.closest('[data-delcat]'); if(b) deleteCategory(b.dataset.cattype, b.dataset.delcat); };
+  document.getElementById('cat-modal-expense').onclick = function(e){ const b=e.target.closest('[data-delcat]'); if(b) deleteCategory(b.dataset.cattype, b.dataset.delcat); };
+  document.getElementById('cat-modal-income-add').onclick = function(){
+    const v=document.getElementById('cat-modal-income-input').value.trim(); if(!v) return;
+    addCategory('ingreso', v); document.getElementById('cat-modal-income-input').value='';
+    renderCategoryModal(); renderCategorySelect(); renderCategoryChips(''); renderCategorySelectInto('fab-tx-category', fabTxType); renderCategoryChips('fab-');
+  };
+  document.getElementById('cat-modal-expense-add').onclick = function(){
+    const v=document.getElementById('cat-modal-expense-input').value.trim(); if(!v) return;
+    addCategory('egreso', v); document.getElementById('cat-modal-expense-input').value='';
+    renderCategoryModal(); renderCategorySelect(); renderCategoryChips(''); renderCategorySelectInto('fab-tx-category', fabTxType); renderCategoryChips('fab-');
+  };
 
   document.getElementById('goal-edit-toggle').onclick = function(){
     const form = document.getElementById('goal-edit-form');
@@ -390,15 +835,69 @@ function init(){
   document.getElementById('import-btn').onclick = function(){ document.getElementById('import-file').click(); };
   document.getElementById('import-file').onchange = importData;
 
-  // --- now render ---
-  document.getElementById('today-badge').textContent = new Date().toLocaleDateString('es-PE',{day:'numeric',month:'long',year:'numeric'});
+  document.getElementById('fab-add-btn').onclick = openFabModal;
+  document.getElementById('fab-cancel-btn').onclick = closeFabModal;
+  document.getElementById('fab-type-ingreso').onclick = function(){ setFabType('ingreso'); };
+  document.getElementById('fab-type-egreso').onclick = function(){ setFabType('egreso'); };
+  document.getElementById('fab-tx-category').onchange = function(e){
+    document.getElementById('fab-new-category-row').classList.toggle('hidden', e.target.value!=='__new__');
+    renderCategoryChips('fab-');
+  };
+  document.getElementById('fab-category-chips').onclick = function(e){
+    const btn = e.target.closest('[data-chip]'); if(!btn) return;
+    document.getElementById('fab-tx-category').value = btn.dataset.chip;
+    document.getElementById('fab-new-category-row').classList.add('hidden');
+    renderCategoryChips('fab-');
+  };
+  document.getElementById('fab-new-category-ok').onclick = function(){
+    const v = document.getElementById('fab-new-category-input').value.trim();
+    if(!v) return;
+    addCategory(fabTxType, v);
+    document.getElementById('fab-new-category-input').value='';
+    document.getElementById('fab-new-category-row').classList.add('hidden');
+    renderCategorySelectInto('fab-tx-category', fabTxType);
+    document.getElementById('fab-tx-category').value = v;
+    renderCategoryChips('fab-');
+  };
+  document.getElementById('fab-save-btn').onclick = function(){
+    const amount = parseFloat(document.getElementById('fab-tx-amount').value);
+    if(!amount || amount<=0) return;
+    const catVal = document.getElementById('fab-tx-category').value;
+    const category = catVal==='__new__' ? (fabTxType==='ingreso'?incomeCategories():expenseCategories())[0] : catVal;
+    const fabDate = document.getElementById('fab-tx-date').value || todayISO();
+    addTransactionRecord(fabTxType, fabDate, category, amount, document.getElementById('fab-tx-note').value.trim());
+    closeFabModal();
+  };
+
+  attachSparklineTouch('spark-ingreso', 'spark-ingreso-label');
+  attachSparklineTouch('spark-egreso', 'spark-egreso-label');
+
+  document.getElementById('tx-form-toggle').onclick = function(){ toggleDisclosure('tx-form-body', 'tx-form-chevron'); };
+  document.getElementById('bills-toggle').onclick = function(){ toggleDisclosure('bills-body', 'bills-chevron'); };
+
+  document.getElementById('edit-name-btn').onclick = function(){
+    const display = document.getElementById('profile-name-display');
+    const input = document.getElementById('profile-name-input');
+    input.value = state.profile.name;
+    display.classList.add('hidden');
+    input.classList.remove('hidden');
+    input.focus(); input.select();
+  };
+  document.getElementById('profile-name-input').addEventListener('blur', saveProfileName);
+  document.getElementById('profile-name-input').addEventListener('keydown', function(e){
+    if(e.key==='Enter'){ e.preventDefault(); document.getElementById('profile-name-input').blur(); }
+  });
+
   document.getElementById('storage-note').textContent = 'Tus datos se guardan solo en este navegador (localStorage). Usa "Respaldo" para descargarlos o pasarlos a otro dispositivo.';
   document.getElementById('weekday-labels').innerHTML = ['Do','Lu','Ma','Mi','Ju','Vi','Sá'].map(function(w){ return '<div class="text-center text-xs" style="color:var(--muted)">'+w+'</div>'; }).join('');
-  document.getElementById('tx-date').value = new Date().toISOString().slice(0,10);
+  document.getElementById('tx-date').value = todayISO();
+  document.getElementById('bill-date').value = todayISO();
+  renderCategorySelectInto('bill-category', 'egreso');
 
+  renderProfile();
   setTab('general');
+  window.addEventListener('resize', function(){ updateTabPill(); });
   setTxType('egreso');
-  safeCall(renderCategorySelect);
   safeCall(renderAll);
 }
 
@@ -408,11 +907,22 @@ function setTab(tab){
   document.getElementById('panel-diario').classList.toggle('hidden', tab!=='diario');
   const gb = document.getElementById('tab-general-btn'), db = document.getElementById('tab-diario-btn');
   gb.textContent = 'Panel general'; db.textContent = 'Registro diario';
-  gb.style.background = tab==='general' ? COLORS.paper : 'transparent';
   gb.style.color = tab==='general' ? COLORS.ink : COLORS.muted;
-  db.style.background = tab==='diario' ? COLORS.paper : 'transparent';
   db.style.color = tab==='diario' ? COLORS.ink : COLORS.muted;
+  updateTabPill();
   if(tab==='diario') safeCall(renderDaily);
+}
+
+function updateTabPill(){
+  const activeBtn = state.tab==='general' ? document.getElementById('tab-general-btn') : document.getElementById('tab-diario-btn');
+  const pill = document.getElementById('tab-pill');
+  const container = document.getElementById('tab-switcher');
+  if(!activeBtn || !pill || !container) return;
+  const contRect = container.getBoundingClientRect();
+  const btnRect = activeBtn.getBoundingClientRect();
+  if(btnRect.width===0){ requestAnimationFrame(updateTabPill); return; }
+  pill.style.width = btnRect.width + 'px';
+  pill.style.transform = 'translateX(' + (btnRect.left - contRect.left - 4) + 'px)';
 }
 
 function setTxType(type){
@@ -421,13 +931,62 @@ function setTxType(type){
   bi.style.background = type==='ingreso'?COLORS.mint:'transparent'; bi.style.color = type==='ingreso'?COLORS.ink:COLORS.muted;
   be.style.background = type==='egreso'?COLORS.coral:'transparent'; be.style.color = type==='egreso'?COLORS.ink:COLORS.muted;
   renderCategorySelect();
+  renderCategoryChips('');
+}
+
+function setFabType(type){
+  fabTxType = type;
+  const bi = document.getElementById('fab-type-ingreso'), be = document.getElementById('fab-type-egreso');
+  bi.style.background = type==='ingreso'?COLORS.mint:'transparent'; bi.style.color = type==='ingreso'?COLORS.ink:COLORS.muted;
+  be.style.background = type==='egreso'?COLORS.coral:'transparent'; be.style.color = type==='egreso'?COLORS.ink:COLORS.muted;
+  renderCategorySelectInto('fab-tx-category', type);
+  renderCategoryChips('fab-');
+}
+
+function openFabModal(){
+  setFabType('egreso');
+  document.getElementById('fab-tx-amount').value='';
+  document.getElementById('fab-tx-note').value='';
+  document.getElementById('fab-tx-date').value = todayISO();
+  document.getElementById('fab-modal').classList.remove('hidden');
+  setTimeout(function(){ document.getElementById('fab-tx-amount').focus(); }, 60);
+}
+function closeFabModal(){ document.getElementById('fab-modal').classList.add('hidden'); }
+
+function renderCategorySelectInto(selectId, type){
+  const sel = document.getElementById(selectId);
+  const opts = type==='ingreso'?incomeCategories():expenseCategories();
+  sel.innerHTML = opts.map(function(c){ return '<option value="'+c+'">'+c+'</option>'; }).join('') + '<option value="__new__">+ Nueva categoría…</option>';
 }
 
 function renderCategorySelect(){
-  const sel = document.getElementById('tx-category');
-  const opts = currentTxType==='ingreso' ? incomeCategories() : expenseCategories();
-  sel.innerHTML = opts.map(function(c){ return '<option value="'+c+'">'+c+'</option>'; }).join('') + '<option value="__new__">+ Nueva categoría…</option>';
+  renderCategorySelectInto('tx-category', currentTxType);
   document.getElementById('new-category-row').classList.add('hidden');
+}
+
+function renderCategoryChips(prefix){
+  prefix = prefix || '';
+  const type = prefix==='fab-' ? fabTxType : currentTxType;
+  const chipsEl = document.getElementById(prefix+'category-chips');
+  const sel = document.getElementById(prefix+'tx-category');
+  if(!chipsEl || !sel) return;
+  const current = sel.value && sel.value!=='__new__' ? sel.value : '';
+  const chips = categoryChipsFor(type, current);
+  chipsEl.innerHTML = chips.map(function(c){
+    const active = c===current;
+    return '<button type="button" data-chip="'+c+'" class="chip" style="background:'+(active?COLORS.amber:'transparent')+'; color:'+(active?COLORS.ink:COLORS.muted)+'; border:1px solid '+(active?COLORS.amber:COLORS.inkLine)+'">'+c+'</button>';
+  }).join('');
+}
+
+function renderCategoryModal(){
+  function renderList(containerId, type){
+    const list = type==='ingreso'?incomeCategories():expenseCategories();
+    document.getElementById(containerId).innerHTML = list.map(function(c){
+      return '<span class="chip flex items-center gap-1.5" style="border:1px solid var(--ink-line); color:var(--paper)">'+c+' <button type="button" data-delcat="'+c+'" data-cattype="'+type+'" style="color:var(--coral); font-weight:700;">✕</button></span>';
+    }).join('');
+  }
+  renderList('cat-modal-income','ingreso');
+  renderList('cat-modal-expense','egreso');
 }
 
 function renderFilterButtons(){
@@ -439,41 +998,212 @@ function renderFilterButtons(){
   });
 }
 
+function addTransactionRecord(type, date, category, amount, note){
+  const tx = { id:uid(), type:type, date:date, category:category, amount:amount, note:note };
+  state.transactions.unshift(tx);
+  saveJSON(KEYS.tx, state.transactions);
+  safeCall(renderAll);
+}
+
 function handleAddTx(e){
   e.preventDefault();
   const amount = parseFloat(document.getElementById('tx-amount').value);
   if(!amount || amount<=0) return;
   const catVal = document.getElementById('tx-category').value;
   const category = catVal === '__new__' ? (expenseCategories()[0]) : catVal;
-  const tx = { id:uid(), type:currentTxType, date:document.getElementById('tx-date').value, category:category, amount:amount, note:document.getElementById('tx-note').value.trim() };
-  state.transactions.unshift(tx);
-  saveJSON(KEYS.tx, state.transactions);
+  addTransactionRecord(currentTxType, document.getElementById('tx-date').value, category, amount, document.getElementById('tx-note').value.trim());
   document.getElementById('tx-amount').value=''; document.getElementById('tx-note').value='';
-  safeCall(renderAll);
 }
 
 function filteredTx(){
-  const list = state.filter==='todos' ? state.transactions : state.transactions.filter(function(t){ return t.type===state.filter; });
+  let list = state.filter==='todos' ? state.transactions : state.transactions.filter(function(t){ return t.type===state.filter; });
+  if(state.dateFilter && state.dateFilter!=='todos'){
+    const today = new Date(); today.setHours(0,0,0,0);
+    list = list.filter(function(t){
+      const d = new Date(t.date+'T00:00:00');
+      if(state.dateFilter==='hoy') return sameDay(d, today);
+      if(state.dateFilter==='ayer'){ const y=new Date(today); y.setDate(y.getDate()-1); return sameDay(d,y); }
+      if(state.dateFilter==='semana'){ const weekAgo=new Date(today); weekAgo.setDate(weekAgo.getDate()-6); return d>=weekAgo && d<=today; }
+      return true;
+    });
+  }
   return list.slice().sort(function(a,b){ return b.date.localeCompare(a.date); });
+}
+
+function renderDateFilterButtons(){
+  document.querySelectorAll('#date-filter-buttons [data-datefilter]').forEach(function(btn){
+    const active = btn.dataset.datefilter === state.dateFilter;
+    btn.style.background = active ? COLORS.paper : 'transparent';
+    btn.style.color = active ? COLORS.ink : COLORS.muted;
+    btn.style.border = '1px solid ' + COLORS.inkLine;
+  });
+}
+
+function renderProfile(){
+  document.getElementById('profile-name-display').textContent = state.profile.name;
+  document.getElementById('profile-avatar').textContent = (state.profile.name||'?').trim().charAt(0).toUpperCase() || 'G';
+}
+
+function saveProfileName(){
+  const input = document.getElementById('profile-name-input');
+  const v = input.value.trim();
+  state.profile.name = v || 'Gino';
+  saveJSON(KEYS.profile, state.profile);
+  input.classList.add('hidden');
+  document.getElementById('profile-name-display').classList.remove('hidden');
+  renderProfile();
+}
+
+function renderHeader(){
+  const ingresos = state.transactions.filter(function(t){return t.type==='ingreso';}).reduce(function(s,t){return s+t.amount;},0);
+  const egresos = state.transactions.filter(function(t){return t.type==='egreso';}).reduce(function(s,t){return s+t.amount;},0);
+  const balance = ingresos-egresos;
+  const amountEl = document.getElementById('header-balance-amount');
+  animateNumber(amountEl, balance, function(v){ amountEl.style.color = v>=0?COLORS.mint:COLORS.coral; });
+
+  const pending = state.bills.filter(function(b){ return !b.paid; });
+  const pendingTotal = pending.reduce(function(s,b){ return s+b.amount; },0);
+  const badge = document.getElementById('pending-badge');
+  if(pending.length>0){
+    badge.classList.remove('hidden');
+    badge.textContent = pending.length + ' pendiente' + (pending.length>1?'s':'') + ' · ' + money(pendingTotal);
+  } else {
+    badge.classList.add('hidden');
+  }
+}
+
+function renderBills(){
+  const pending = state.bills.filter(function(b){ return !b.paid; });
+  const summaryEl = document.getElementById('bills-header-summary');
+  if(summaryEl){
+    summaryEl.textContent = pending.length>0 ? ('· ' + pending.length + ' · ' + money(pending.reduce(function(s,b){return s+b.amount;},0))) : '';
+    summaryEl.style.color = pending.length>0 ? COLORS.coral : COLORS.muted;
+  }
+  const list = state.bills.slice().sort(function(a,b){
+    if(a.paid!==b.paid) return a.paid?1:-1;
+    return a.dueDate.localeCompare(b.dueDate);
+  });
+  const el = document.getElementById('bills-list');
+  if(list.length===0){
+    el.innerHTML = '<div class="text-sm text-center py-3" style="color:var(--muted)">Sin pendientes registrados.</div>';
+  } else {
+    el.innerHTML = list.map(function(b){
+      const overdue = !b.paid && b.dueDate < todayISO();
+      return '<div class="flex items-center justify-between py-2 px-1" style="border-bottom:1px solid var(--ink-line); opacity:'+(b.paid?'0.5':'1')+'">'+
+        '<div class="min-w-0">'+
+          '<div class="text-sm font-medium truncate">'+b.name+(b.paid?' <span style="color:var(--mint)">✓ pagado</span>':'')+'</div>'+
+          '<div class="text-xs" style="color:'+(overdue?COLORS.coral:COLORS.muted)+'">'+b.category+' · vence '+b.dueDate.slice(5)+(overdue?' · vencido':'')+'</div>'+
+        '</div>'+
+        '<div class="flex items-center gap-2 shrink-0">'+
+          '<span class="font-mono text-sm font-semibold">'+money(b.amount)+'</span>'+
+          (!b.paid ? '<button data-payid="'+b.id+'" class="text-xs px-2 py-1 rounded-lg" style="background:'+COLORS.mint+'; color:'+COLORS.ink+'">Marcar pagado</button>' : '')+
+          '<button data-delbill="'+b.id+'" style="color:var(--muted)">✕</button>'+
+        '</div></div>';
+    }).join('');
+  }
+}
+
+function handleMarkPaid(id){
+  const bill = state.bills.find(function(b){ return b.id===id; });
+  if(!bill) return;
+  bill.paid = true;
+  saveJSON(KEYS.bills, state.bills);
+  addTransactionRecord('egreso', todayISO(), bill.category, bill.amount, 'Pago: '+bill.name);
+  renderBills(); renderHeader();
+}
+
+function handleDeleteBill(id){
+  const bill = state.bills.find(function(b){ return b.id===id; });
+  if(!bill) return;
+  openConfirm('Se borrará el pendiente "'+bill.name+'" · '+money(bill.amount)+'.', function(){
+    state.bills = state.bills.filter(function(b){ return b.id!==id; });
+    saveJSON(KEYS.bills, state.bills);
+    renderBills(); renderHeader();
+  });
 }
 
 function renderTxList(){
   const list = filteredTx();
   const el = document.getElementById('tx-list');
+  swipeState.openRow = null;
   if(list.length===0){ el.innerHTML = '<div class="text-sm text-center py-8" style="color:var(--muted)">No hay movimientos todavía.</div>'; return; }
-  el.innerHTML = list.map(function(t,i){
-    return '<div class="flex items-center justify-between py-2.5" style="border-bottom:'+(i===list.length-1?'none':'1px solid var(--ink-line)')+'">'+
-      '<div class="flex items-center gap-3 min-w-0">'+
-        '<span class="font-mono text-xs w-14 shrink-0" style="color:var(--muted)">'+t.date.slice(5)+'</span>'+
-        '<div class="min-w-0"><div class="text-sm font-medium truncate">'+t.category+'</div>'+
-        (t.note ? '<div class="text-xs truncate" style="color:var(--muted)">'+t.note+'</div>' : '')+
-        '</div></div>'+
-      '<div class="flex items-center gap-3 shrink-0">'+
-        '<span class="font-mono text-sm font-semibold" style="color:'+(t.type==='ingreso'?COLORS.mint:COLORS.coral)+'">'+(t.type==='ingreso'?'+':'−')+money(t.amount)+'</span>'+
-        '<button data-edit="'+t.id+'" style="color:var(--muted)">✎</button>'+
-        '<button data-del="'+t.id+'" style="color:var(--muted)">✕</button>'+
+  el.innerHTML = list.map(function(t){
+    return '<div class="tx-row" style="position:relative; overflow:hidden; border-radius:0.6rem;">'+
+      '<div style="position:absolute; inset:0; display:flex; justify-content:flex-end;">'+
+        '<button data-edit="'+t.id+'" style="width:64px; background:'+COLORS.amber+'; color:'+COLORS.ink+'; font-size:16px;">✎</button>'+
+        '<button data-del="'+t.id+'" style="width:64px; background:'+COLORS.coral+'; color:'+COLORS.ink+'; font-size:16px;">✕</button>'+
+      '</div>'+
+      '<div class="tx-row-fg flex items-center justify-between" data-id="'+t.id+'" style="position:relative; background:'+COLORS.inkSoft+'; padding:10px 6px; border-radius:0.6rem; transform:translateX(0px); transition:transform .18s ease;">'+
+        '<div class="flex items-center gap-3 min-w-0">'+
+          '<span class="font-mono text-xs w-14 shrink-0" style="color:var(--muted)">'+t.date.slice(5)+'</span>'+
+          '<div class="min-w-0"><div class="text-sm font-medium truncate">'+t.category+'</div>'+
+          (t.note ? '<div class="text-xs truncate" style="color:var(--muted)">'+t.note+'</div>' : '')+
+          '</div></div>'+
+        '<span class="font-mono text-sm font-semibold shrink-0" style="color:'+(t.type==='ingreso'?COLORS.mint:COLORS.coral)+'">'+(t.type==='ingreso'?'+':'−')+money(t.amount)+'</span>'+
       '</div></div>';
   }).join('');
+}
+
+function attachSwipeHandlers(containerId){
+  const container = document.getElementById(containerId);
+  container.addEventListener('pointerdown', function(e){
+    const row = e.target.closest('.tx-row-fg');
+    if(!row) return;
+    swipeState.activeEl = row;
+    swipeState.startX = e.clientX;
+    swipeState.startY = e.clientY;
+    swipeState.axisLocked = null;
+    swipeState.dragging = false;
+    swipeState.baseX = (swipeState.openRow===row) ? SWIPE_MAX : 0;
+  });
+  container.addEventListener('pointermove', function(e){
+    if(!swipeState.activeEl) return;
+    const dx = e.clientX - swipeState.startX;
+    const dy = e.clientY - swipeState.startY;
+    if(swipeState.axisLocked===null){
+      if(Math.abs(dx) > 6 || Math.abs(dy) > 6){
+        swipeState.axisLocked = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+      }
+    }
+    if(swipeState.axisLocked==='x'){
+      swipeState.dragging = true;
+      if(e.cancelable) e.preventDefault();
+      let newX = swipeState.baseX + dx;
+      if(newX>0) newX=0;
+      if(newX<SWIPE_MAX) newX = SWIPE_MAX + (newX-SWIPE_MAX)*0.25;
+      swipeState.activeEl.style.transition='none';
+      swipeState.activeEl.style.transform='translateX('+newX+'px)';
+    }
+  });
+  container.addEventListener('pointerup', function(e){
+    if(!swipeState.activeEl) return;
+    const row = swipeState.activeEl;
+    row.style.transition='transform .18s ease';
+    if(swipeState.dragging){
+      const dx = e.clientX - swipeState.startX;
+      const finalBase = swipeState.baseX + dx;
+      if(finalBase < SWIPE_MAX/2){
+        row.style.transform = 'translateX('+SWIPE_MAX+'px)';
+        if(swipeState.openRow && swipeState.openRow!==row) swipeState.openRow.style.transform='translateX(0px)';
+        swipeState.openRow = row;
+      } else {
+        row.style.transform = 'translateX(0px)';
+        if(swipeState.openRow===row) swipeState.openRow=null;
+      }
+    } else {
+      if(swipeState.openRow && swipeState.openRow!==row){ swipeState.openRow.style.transform='translateX(0px)'; swipeState.openRow=null; }
+    }
+    swipeState.activeEl = null;
+    swipeState.dragging = false;
+    swipeState.axisLocked = null;
+  });
+  container.addEventListener('pointercancel', function(){
+    if(swipeState.activeEl){
+      swipeState.activeEl.style.transition='transform .18s ease';
+      swipeState.activeEl.style.transform='translateX('+(swipeState.openRow===swipeState.activeEl?SWIPE_MAX:0)+'px)';
+    }
+    swipeState.activeEl=null; swipeState.dragging=false; swipeState.axisLocked=null;
+  });
 }
 
 function handleTxListClick(e){
@@ -539,12 +1269,12 @@ function renderSummary(){
   const ingresos = state.transactions.filter(function(t){return t.type==='ingreso';}).reduce(function(s,t){return s+t.amount;},0);
   const egresos = state.transactions.filter(function(t){return t.type==='egreso';}).reduce(function(s,t){return s+t.amount;},0);
   const balance = ingresos-egresos;
-  document.getElementById('sum-ingresos').textContent = money(ingresos);
-  document.getElementById('sum-egresos').textContent = money(egresos);
-  document.getElementById('sum-balance').textContent = money(balance);
-  document.getElementById('sum-balance').style.color = balance>=0?COLORS.mint:COLORS.coral;
-  document.getElementById('pulse-balance').textContent = money(balance);
-  document.getElementById('pulse-balance').style.color = balance>=0?COLORS.mint:COLORS.coral;
+  animateNumber(document.getElementById('sum-ingresos'), ingresos);
+  animateNumber(document.getElementById('sum-egresos'), egresos);
+  const balEl = document.getElementById('sum-balance');
+  animateNumber(balEl, balance, function(v){ balEl.style.color = v>=0?COLORS.mint:COLORS.coral; });
+  const pulseEl = document.getElementById('pulse-balance');
+  animateNumber(pulseEl, balance, function(v){ pulseEl.style.color = v>=0?COLORS.mint:COLORS.coral; });
 }
 
 function renderPulse(){
@@ -637,7 +1367,9 @@ function renderDonut(){
 }
 
 function renderAll(){
-  renderSummary(); renderPulse(); renderGauge(); renderDonut(); renderTxList(); renderFilterButtons();
+  renderHeader(); renderSummary(); renderSparklines(); renderPulse(); renderGauge(); renderDonut(); renderBills();
+  renderTxList(); renderFilterButtons(); renderDateFilterButtons();
+  renderCategoryChips('');
   if(state.tab==='diario') renderDaily();
 }
 
@@ -736,7 +1468,7 @@ function handleSaveDay(){
 }
 
 function exportData(){
-  const backup = { transactions:state.transactions, goal:state.goal, dailyLog:state.dailyLog, categories:state.categories, exportedAt:new Date().toISOString() };
+  const backup = { transactions:state.transactions, goal:state.goal, dailyLog:state.dailyLog, categories:state.categories, bills:state.bills, profile:state.profile, exportedAt:new Date().toISOString() };
   const blob = new Blob([JSON.stringify(backup,null,2)], {type:'application/json'});
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -754,8 +1486,12 @@ function importData(e){
       state.transactions = data.transactions; saveJSON(KEYS.tx, state.transactions);
       state.goal = data.goal; saveJSON(KEYS.goal, state.goal);
       state.dailyLog = data.dailyLog || {}; saveJSON(KEYS.daily, state.dailyLog);
-      state.categories = data.categories || SEED_CATEGORIES; saveJSON(KEYS.cat, state.categories);
+      state.categories = normalizeCategories(data.categories || SEED_CATEGORIES); saveJSON(KEYS.cat, state.categories);
+      state.bills = data.bills || []; saveJSON(KEYS.bills, state.bills);
+      state.profile = data.profile || SEED_PROFILE; saveJSON(KEYS.profile, state.profile);
       renderCategorySelect();
+      renderCategorySelectInto('fab-tx-category', fabTxType);
+      renderProfile();
       safeCall(renderAll);
       alert('Datos importados correctamente.');
     }catch(err){ alert('No se pudo importar el archivo. Verifica que sea un respaldo válido de este panel.'); }
